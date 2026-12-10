@@ -546,3 +546,6 @@ raw:[
   'Gamma and beta are much more penetrating, so smoke would not stop them and they would be a hazard.'],
  null,false,null,'open']
 ]};
+// Explain builder (Level 1): order in which the marking points are built. Key = row number in raw (0-based).
+// 'any' = independent links, any order; [..] = indices of the marking points in build order; default = marking-point order (justify: conclusion last).
+COURSES.n5.chain={5:'any',14:'any',22:'any',28:'any',32:[1,0],58:[1,2,0],64:'any',67:'any',69:'any'};

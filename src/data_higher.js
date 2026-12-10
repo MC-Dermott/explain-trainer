@@ -597,3 +597,6 @@ raw:[
   'The p‑n junction heats up and glows because of the resistance of the semiconductor.'],
  ['Electrons move from the conduction band of the n‑type towards the conduction band of the p‑type.','Electrons fall from the conduction band to the valence band.','A photon is emitted when an electron falls.']]
 ]};
+// Explain builder (Level 1): order in which the marking points are built. Key = row number in raw (0-based).
+// 'any' = independent links, any order; [..] = indices of the marking points in build order; default = marking-point order (justify: conclusion last).
+COURSES.higher.chain={22:'any',33:'any',35:[1,0],45:[1,0]};

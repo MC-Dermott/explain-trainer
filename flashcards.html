@@ -57,6 +57,7 @@ textarea{width:100%;min-height:110px;padding:9px 11px;border:1px solid var(--lin
 .fb.ok{background:var(--okbg);color:#12562f}.fb.no{background:var(--badbg);color:#7a1a14}
 .pt{display:flex;gap:9px;align-items:flex-start;margin:6px 0;cursor:pointer}
 .pt input{margin-top:5px;transform:scale(1.2)}
+.chain{list-style:none;padding:0;margin:8px 0}.chain li{border:2px solid var(--ok);background:var(--okbg);border-radius:9px;padding:8px 12px;margin:6px 0}.chain li.ph{border:2px dashed var(--line);background:#fff;color:var(--mute)}
 .avoid{background:var(--badbg);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:.92rem}
 .score{font-size:1.1rem;font-weight:700}
 ul.pr{margin:6px 0;padding-left:20px}ul.pr li{margin:6px 0}
@@ -666,6 +667,9 @@ raw:[
   'Gamma and beta are much more penetrating, so smoke would not stop them and they would be a hazard.'],
  null,false,null,'open']
 ]};
+// Explain builder (Level 1): order in which the marking points are built. Key = row number in raw (0-based).
+// 'any' = independent links, any order; [..] = indices of the marking points in build order; default = marking-point order (justify: conclusion last).
+COURSES.n5.chain={5:'any',14:'any',22:'any',28:'any',32:[1,0],58:[1,2,0],64:'any',67:'any',69:'any'};
 
 // Higher Physics — topics (with key principles) and questions.
 // Question row: [topic, source, context, question, principle index, [correct link, wrong, wrong, wrong],
@@ -1266,6 +1270,9 @@ raw:[
   'The p‑n junction heats up and glows because of the resistance of the semiconductor.'],
  ['Electrons move from the conduction band of the n‑type towards the conduction band of the p‑type.','Electrons fall from the conduction band to the valence band.','A photon is emitted when an electron falls.']]
 ]};
+// Explain builder (Level 1): order in which the marking points are built. Key = row number in raw (0-based).
+// 'any' = independent links, any order; [..] = indices of the marking points in build order; default = marking-point order (justify: conclusion last).
+COURSES.higher.chain={22:'any',33:'any',35:[1,0],45:[1,0]};
 
 // Advanced Higher Physics — topics (with key principles) and questions.
 // Row: [topic, source, context, question, principle index, [correct link, wrong, wrong, wrong],
@@ -1736,6 +1743,9 @@ raw:[
   'The gravitational force decreases with distance, so the speed approaches zero only at infinity; it never reaches zero.'],
  null,false,null,'open']
 ]};
+// Explain builder (Level 1): order in which the marking points are built. Key = row number in raw (0-based).
+// 'any' = independent links, any order; [..] = indices of the marking points in build order; default = marking-point order (justify: conclusion last).
+COURSES.ah.chain={13:[0,1],15:[1,0],34:'any',44:'any',46:'any'};
 
 
 /* ───────── state ───────── */

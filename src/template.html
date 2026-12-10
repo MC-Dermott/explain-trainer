@@ -56,6 +56,7 @@ textarea{width:100%;min-height:110px;padding:9px 11px;border:1px solid var(--lin
 .fb.ok{background:var(--okbg);color:#12562f}.fb.no{background:var(--badbg);color:#7a1a14}
 .pt{display:flex;gap:9px;align-items:flex-start;margin:6px 0;cursor:pointer}
 .pt input{margin-top:5px;transform:scale(1.2)}
+.chain{list-style:none;padding:0;margin:8px 0}.chain li{border:2px solid var(--ok);background:var(--okbg);border-radius:9px;padding:8px 12px;margin:6px 0}.chain li.ph{border:2px dashed var(--line);background:#fff;color:var(--mute)}
 .avoid{background:var(--badbg);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:.92rem}
 .score{font-size:1.1rem;font-weight:700}
 ul.pr{margin:6px 0;padding-left:20px}ul.pr li{margin:6px 0}
@@ -95,6 +96,11 @@ function setCourse(k){
  QS=C.raw.map((r,i)=>({id:C.idp+i,t:r[0],src:r[1],ctx:r[2],q:r[3],pr:r[4],links:r[5],pts:r[6],avoid:r[7]||null,gate:!!r[8],alt:r[9]||null,
   orig:/^Original/.test(r[1]),open:r[10]==='open',kind:r[10]==='open'?'open':(/justify/i.test(r[3])?'justify':(/^(State what is meant|Explain what is meant|State the principle|State the conditions)/i.test(r[3])?'define':(/^Describe/i.test(r[3])?'describe':'explain')))}));
  QS.forEach(q=>q.marks=q.open?3:q.pts.length);
+ QS.forEach((q,i)=>{const n=q.pts.length;if(n<2)return;const ch=(C.chain||{})[i],idx=q.pts.map((_,x)=>x);
+  if(ch==='any')q.build={order:idx,any:true};
+  else if(Array.isArray(ch))q.build={order:ch,any:false};
+  else if(q.kind==='justify')q.build={order:idx.slice(1).concat([0]),any:false};
+  else q.build={order:idx,any:false}});
  try{localStorage.setItem('explainTrainer.course',k)}catch(e){}
  const h=document.getElementById('h1');if(h)h.textContent='Explain Question Trainer — '+C.short;
  const sub=document.getElementById('sub');if(sub)sub.textContent=C.name+' · explain'+(QS.some(q=>q.open)?', justify and open-ended':' and justify')+' questions · build your answer from the key principle';
@@ -139,8 +145,8 @@ function render(){nav();({practise,examples,principles,progress})[S.tab]();windo
 
 /* ───────────────────────── PRACTISE ───────────────────────── */
 const LV=[
- ['Level 1 — Guided','Two steps. Pick the key principle, then pick the explanation that links it to the question.'],
- ['Level 2 — Structured','The same two steps, but you write each part yourself. Reveal the model answer and mark yourself.'],
+ ['Level 1 — Guided','Two steps. Pick the key principle, then build the explanation by tapping the links in a logical order.'],
+ ['Level 2 — Structured','The same steps with no options: write the key principle, then write every link in order. Reveal the model chain and mark yourself.'],
  ['Level 3 — Full question','Write the whole answer as in the exam, then check against the mark scheme.']];
 function topicOptions(){
  let h='<option value="all">All topics</option>',u='';
@@ -175,8 +181,11 @@ function startSet(){
 function next(){
  S.cur=S.queue.shift();
  if(!S.cur){S.queue=[];startSet();return}
- S.stage=0;S.sel={};S.self={};S.ticks=[];S.showEx=false;S.openScore=undefined;S.pOpts=null;S.lOpts=null;
- if(S.level===1){S.pOpts=principleOptions(S.cur);S.lOpts=linkOptions(S.cur)}
+ S.stage=0;S.sel={};S.self={};S.ticks=[];S.showEx=false;S.openScore=undefined;S.pOpts=null;S.lOpts=null;S.lk=[];
+ S.bld=null;
+ if(S.level===1){S.pOpts=principleOptions(S.cur);S.lOpts=linkOptions(S.cur);
+  if(S.cur.build){const n=S.cur.pts.length;let it;let g=0;do{it=shuffle(S.cur.pts.map((_,x)=>x))}while(!S.cur.build.any&&g++<20&&it.every((v,x)=>v===S.cur.build.order[x]));
+   S.bld={items:it,placed:[],mistakes:0,msg:'',done:false}}}
  render();
 }
 function head(q){
@@ -219,17 +228,37 @@ function level1(q){
   h+=`<div class="fb ${ok?'ok':'no'}">${ok?'Yes — that is the principle this question is built on.':'Not quite. The other options are real physics, but this question depends on: <b>'+esc(TOP[q.t].pr[q.pr])+'</b>'}</div>`}
  h+='</div>';
  if(S.sel.p!==undefined){
+  if(S.bld)h+=builderHTML(q);
+  else{
   h+=`<div class="step"><h3><span class="badge b2">Step 2</span> Which answer links the principle to this situation?</h3>${optsHTML(S.lOpts,'l')}`;
   if(S.sel.l!==undefined){const ok=S.lOpts[S.sel.l].ok;
    h+=`<div class="fb ${ok?'ok':'no'}">${ok?'Correct — it uses the principle and links cause to effect.':'Not quite. The correct answer is highlighted: it applies the principle step by step to this situation.'}</div>`}
   h+='</div>';
+  }
  }
- if(S.sel.l!==undefined){
-  const sc=(S.pOpts[S.sel.p].ok?1:0)+(S.lOpts[S.sel.l].ok?1:0);
+ if(S.bld?S.bld.done:S.sel.l!==undefined){
+  const sc=(S.pOpts[S.sel.p].ok?1:0)+(S.bld?(S.bld.mistakes===0?1:0):(S.lOpts[S.sel.l].ok?1:0));
   h+=markScheme(q)+`<div class="card"><span class="score">${sc}/2 steps right</span> <div class="row" style="margin-top:8px"><button class="btn" id="nx">Next question</button><button class="btn ghost" id="bk">Back to topics</button></div></div>`;
   rec(1,q.id,sc);
  }
  return h;
+}
+function builderHTML(q){
+ const b=S.bld,n=q.pts.length;
+ let h=`<div class="step"><h3><span class="badge b2">Step 2</span> Build the explanation</h3><p class="mute" style="margin:0 0 6px">Every link counts. Tap the statements in the order you would write them${q.build.any?' (these links are independent, so any order works)':q.kind==='justify'?': the reasons build up to the conclusion, which comes last here (in the exam you can state it first)':', so each one follows from the one before'}.</p><ol class="chain">`;
+ for(let i=0;i<n;i++)h+=i<b.placed.length?`<li>${i+1}. ${esc(q.pts[b.placed[i]])}</li>`:(i===b.placed.length&&!b.done?`<li class="ph">${i+1}. …</li>`:'');
+ h+='</ol>';
+ if(b.msg&&!b.done)h+=`<div class="fb no">${esc(b.msg)}</div>`;
+ if(!b.done)h+=b.items.filter(x=>!b.placed.includes(x)).map(x=>`<button class="opt" data-b="${x}">${esc(q.pts[x])}</button>`).join('');
+ else h+=`<div class="fb ${b.mistakes?'no':'ok'}">${b.mistakes?'Built — with '+b.mistakes+' misplaced tap'+(b.mistakes>1?'s':'')+'. Look at the order again and see how each link leads to the next.':'Perfect build: every link in the right order.'}</div>`;
+ return h+'</div>';
+}
+function builderTap(i){
+ const q=S.cur,b=S.bld;if(!b||b.done)return;
+ const need=q.build.order[b.placed.length];
+ if(q.build.any||i===need){b.placed.push(i);b.msg='';if(b.placed.length===q.pts.length)b.done=true}
+ else{b.mistakes++;b.msg=b.placed.length?'Not next. What does the last statement lead to?':'That is not the first link. What has to be true before anything else can follow?'}
+ question();
 }
 function level2(q){
  const a=S.stage;let h='';
@@ -238,16 +267,28 @@ function level2(q){
  if(a===0)h+=`<p><button class="btn" id="r1">Show the model principle</button></p>`;
  else{h+=`<div class="reveal prin"><b>Model principle:</b> ${esc(TOP[q.t].pr[q.pr])}</div>${selfBtns('s1','Did you identify it?')}`}
  h+='</div>';
- if(a>=1&&S.self.s1!==undefined){
+ if(a>=1&&S.self.s1!==undefined&&q.build){
+  const n=q.pts.length,ord=q.build.order;
+  h+=`<div class="step"><h3><span class="badge b2">Step 2</span> Write the ${n} links, in order</h3><p class="mute" style="margin:0 0 6px">Your explanation needs ${n} links${q.build.any?' (they are independent, so any order works)':q.kind==='justify'?': the reasons build up to the conclusion, which comes last here (in the exam you can state it first)':', each following from the one before'}. Write one short statement in each box, with no options to help.</p>`;
+  for(let i=0;i<n;i++){
+   h+=`<div style="margin:8px 0"><b>Link ${i+1}</b><textarea class="lk" data-i="${i}" style="min-height:62px" placeholder="Link ${i+1}…" ${a>1?'disabled':''}>${esc(S.lk[i]||'')}</textarea>`;
+   if(a>1)h+=`<div class="reveal"><b>Model link ${i+1}:</b> ${esc(q.pts[ord[i]])}</div>${selfBtns('l'+i,'Did you have this link?')}`;
+   h+='</div>';
+  }
+  if(a===1)h+=`<p><button class="btn" id="r2">Show the model chain</button></p>`;
+  h+='</div>';
+ }else if(a>=1&&S.self.s1!==undefined){
   h+=`<div class="step"><h3><span class="badge b2">Step 2</span> Link the principle to the question</h3>
    <textarea id="t2" placeholder="Now apply it: cause → effect, in the context of this question…" ${a>1?'disabled':''}>${esc(S.t2||'')}</textarea>`;
   if(a===1)h+=`<p><button class="btn" id="r2">Show the model answer</button></p>`;
   else h+=`<div class="reveal"><b>Model link:</b> ${esc(q.links[0])}</div>${selfBtns('s2','Did your link say the same thing?')}`;
   h+='</div>';
  }
- if(a>=2&&S.self.s2!==undefined){
-  const sc=(S.self.s1==='y'?1:0)+(S.self.s2==='y'?1:0);
-  h+=markScheme(q)+`<div class="card"><span class="score">${sc}/2 steps right</span><div class="row" style="margin-top:8px"><button class="btn" id="nx">Next question</button><button class="btn ghost" id="bk">Back to topics</button></div></div>`;
+ const bdone=q.build&&a>=2&&q.pts.every((_,i)=>S.self['l'+i]!==undefined);
+ if(bdone||(!q.build&&a>=2&&S.self.s2!==undefined)){
+  const ly=q.build?q.pts.filter((_,i)=>S.self['l'+i]==='y').length:0;
+  const sc=(S.self.s1==='y'?1:0)+(q.build?(ly===q.pts.length?1:0):(S.self.s2==='y'?1:0));
+  h+=markScheme(q)+`<div class="card"><span class="score">${sc}/2 steps right</span>${q.build?` <span class="mute">(${ly} of ${q.pts.length} links)</span>`:''}<div class="row" style="margin-top:8px"><button class="btn" id="nx">Next question</button><button class="btn ghost" id="bk">Back to topics</button></div></div>`;
   rec(2,q.id,sc);
  }
  return h;
@@ -290,10 +331,11 @@ function markScheme(q){
 }
 function bind(q){
  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.sel[b.dataset.k]=+b.dataset.i;question()});
+ document.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>builderTap(+b.dataset.b));
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
  on('#nx',next);on('#bk',()=>{S.cur=null;render()});
  on('#r1',()=>{S.t1=$('#t1').value;S.stage=1;question()});
- on('#r2',()=>{S.t2=$('#t2').value;S.stage=2;question()});
+ on('#r2',()=>{S.t2=$('#t2')?$('#t2').value:'';S.lk=[...document.querySelectorAll('.lk')].map(t=>t.value);S.stage=2;question()});
  on('#r3',()=>{S.t3=$('#t3').value;S.stage=1;S.ticks=q.pts.map(()=>false);question()});
  document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.self[b.dataset.s]=b.dataset.v;question()});
  document.querySelectorAll('.pt input').forEach(c=>c.onchange=()=>{

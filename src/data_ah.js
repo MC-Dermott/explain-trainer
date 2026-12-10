@@ -467,3 +467,6 @@ raw:[
   'The gravitational force decreases with distance, so the speed approaches zero only at infinity; it never reaches zero.'],
  null,false,null,'open']
 ]};
+// Explain builder (Level 1): order in which the marking points are built. Key = row number in raw (0-based).
+// 'any' = independent links, any order; [..] = indices of the marking points in build order; default = marking-point order (justify: conclusion last).
+COURSES.ah.chain={13:[0,1],15:[1,0],34:'any',44:'any',46:'any'};
