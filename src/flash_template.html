@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Key Principle Flashcards</title>
+<style>
+/*__STYLE__*/
+.hl{background:#fff8d6}
+.bucket{border:2px dashed var(--line);border-radius:10px;padding:8px 10px;margin:8px 0;background:#fff}
+.bucket.hot{border-color:var(--acc);background:var(--accbg)}
+.bucket h4{margin:0 0 4px;font-size:.95rem}
+.opt.sel{border-color:var(--acc);background:var(--accbg)}
+.cbtn.on{background:var(--acc);color:#fff}
+.bar{height:10px;border-radius:5px;background:#e6e9f1;overflow:hidden;min-width:120px;flex:1}.bar i{display:block;height:100%;background:var(--ok)}
+.bar.low i{background:var(--bad)}.bar.mid i{background:#d99a00}
+table.t{border-collapse:collapse;width:100%}table.t td,table.t th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:.94rem}
+a.lnk{color:#cfe0ff}
+</style>
+</head>
+<body>
+<header><h1 id="h1">Key Principle Flashcards</h1><p id="sub"></p><div id="courses"></div></header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<footer>Cards are built from the same key principles, definitions and SQA marking points as the Explain Question Trainer. Your progress is saved in this browser only.</footer>
+<script>
+/*__PROGIO__*/
+const COURSES={};
+/*__DATA__*/
+
+/* ───────── state ───────── */
+let C,TOPICS,TOP,QS,CKEY,F,DEF,TC,CL,ALLC;
+const SK='explainTrainer.flash.v1';
+let ST={};try{ST=JSON.parse(localStorage.getItem(SK))||{}}catch(e){}
+const persist=()=>{try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const S={tab:'flip',topics:null,round:null,limit:0};
+const SLOW={cloze:20,def:30,topic:45};
+let TM=null;
+function stopTimer(){if(TM){clearInterval(TM);TM=null}}
+function startTimer(onEnd){
+ stopTimer();const r=S.round;r.t0=Date.now();if(!S.limit)return;
+ TM=setInterval(()=>{const left=S.limit-(Date.now()-r.t0)/1000;const b=$('#tbar'),n=$('#tnum');
+  if(b){b.firstElementChild.style.width=Math.max(0,left/S.limit*100)+'%';b.classList.toggle('low',left<=5)}
+  if(n)n.textContent=Math.ceil(Math.max(0,left))+'s';
+  if(left<=0){stopTimer();onEnd()}},200);
+}
+function armTimer(awaiting,onEnd){const r=S.round;if(!awaiting){stopTimer();return}if(r.tk!==r.i){r.tk=r.i;startTimer(onEnd)}}
+const timerHTML=()=>S.limit?`<div class="row" style="margin:8px 0"><div class="bar" id="tbar"><i style="width:100%"></i></div><b id="tnum">${S.limit}s</b></div>`:'';
+const limitSelect=()=>`<label class="mute">Countdown <select data-a="limit">`+[[0,'Off'],[20,'20 s per card'],[30,'30 s per card'],[45,'45 s per card'],[60,'60 s per card']].map(x=>`<option value="${x[0]}"${S.limit===x[0]?' selected':''}>${x[1]}</option>`).join('')+'</select></label>';
+const TABS=[['flip','Flip cards'],['sit','Situation → principle'],['sort','Sort & match'],['flaw','Spot the flaw'],['weak','Confidence & weak spots']];
+const CONF=[['sure','I’m sure'],['unsure','Not sure'],['guess','Guessing']];
+const INT=[0,1,3,7,14];
+const tagOf=q=>q.orig?'<span class="tag own">Original question</span>':'<span class="tag sqa">SQA past paper</span>';
+const inSel=t=>!S.topics||S.topics.includes(t);
+
+function setCourse(k){
+ if(!COURSES[k])k='higher';
+ C=COURSES[k];CKEY=k;TOPICS=C.topics;TOP={};TOPICS.forEach(t=>TOP[t.k]=t);
+ QS=C.raw.map((r,i)=>({id:C.idp+i,t:r[0],src:r[1],ctx:r[2],q:r[3],pr:r[4],links:r[5],pts:r[6],avoid:r[7]||null,alt:r[9]||null,
+  orig:/^Original/.test(r[1]),open:r[10]==='open',
+  kind:r[10]==='open'?'open':(/^(State what is meant|Explain what is meant|State the principle|State the conditions)/i.test(r[3])?'define':'other')}));
+ DEF=QS.filter(q=>q.kind==='define').map(q=>({id:'d'+q.id,topic:q.t,kind:'def',front:q.q,ctx:q.ctx,back:q.pts.join(' '),avoid:q.avoid,src:q.src,orig:q.orig}));
+ TC=TOPICS.map(t=>({id:'t'+t.k,topic:t.k,kind:'topic',front:t.n+': write down the '+t.pr.length+' key principle'+(t.pr.length>1?'s':'')+' for this topic.',list:t.pr}));
+ CL=[];TOPICS.forEach(t=>t.pr.forEach((p,i)=>{
+  const ws=[...new Set((p.match(/[A-Za-z’'\-]{7,}/g)||[]))].filter(w=>!t.n.toLowerCase().includes(w.toLowerCase())).sort((x,y)=>y.length-x.length).slice(0,3);
+  if(!ws.length)return;let f=p;ws.forEach(w=>{f=f.replace(w,'▁'.repeat(Math.max(5,Math.min(w.length,9))))});
+  CL.push({id:'p'+t.k+i,topic:t.k,kind:'cloze',front:'Fill in the missing key words of this principle.',cue:f,back:p,words:ws});}));
+ ALLC=DEF.concat(TC).concat(CL);
+ ST[k]=ST[k]||{};F=ST[k];F.cards=F.cards||{};F.conf=F.conf||{};F.top=F.top||{};F.hyper=F.hyper||[];
+ try{localStorage.setItem('explainTrainer.course',k)}catch(e){}
+ $('#h1').textContent='Key Principle Flashcards — '+C.short;
+ $('#sub').innerHTML=esc(C.name)+' · '+TC.length+' topic cards, '+CL.length+' principle cards, '+DEF.length+' definition cards, '+QS.length+' situations · <a class="lnk" href="index.html?course='+k+'">Explain Question Trainer →</a>';
+ document.title=C.name+' – Key Principle Flashcards';
+ document.querySelectorAll('#courses button').forEach(b=>b.classList.toggle('on',b.dataset.c===k));
+ S.topics=null;S.round=null;
+}
+function principleOptions(q){
+ const t=TOP[q.t];const correct=t.pr[q.pr];const alt=(C.alt||{})[q.t+'|'+q.src]||q.alt||[];
+ let pool=shuffle(t.pr.filter((_,i)=>i!==q.pr&&!alt.includes(i)));
+ if(pool.length<3){let other=[];TOPICS.filter(x=>x.u===t.u&&x.k!==t.k).forEach(x=>other=other.concat(x.pr));pool=pool.concat(shuffle(other))}
+ return shuffle([{text:correct,ok:true}].concat(pool.slice(0,3).map(text=>({text,ok:false}))));
+}
+function record(conf,ok,topic,ref){
+ if(conf){const c=F.conf[conf]=F.conf[conf]||{n:0,ok:0};c.n++;if(ok)c.ok++}
+ const t=F.top[topic]=F.top[topic]||{n:0,ok:0,rec:[]};t.n++;if(ok)t.ok++;t.rec=(t.rec||[]).concat(ok?1:0).slice(-10);
+ if(ref){F.hyper=F.hyper.filter(x=>x.id!==ref.id);if(!ok&&conf==='sure')F.hyper=F.hyper.concat(ref).slice(-30)}
+ persist();
+}
+const confRow=(sel,label)=>`<div class="row" style="margin:10px 0"><span class="mute">${label||'How sure are you?'}</span>`+CONF.map(c=>`<button class="btn ghost cbtn${sel===c[0]?' on':''}" data-a="conf" data-v="${c[0]}">${c[1]}</button>`).join('')+'</div>';
+const topicSelect=()=>`<label class="mute">Topic <select data-a="topic"><option value="all">All topics (mixed)</option>`+TOPICS.map(t=>`<option value="${t.k}"${S.topics&&S.topics.length===1&&S.topics[0]===t.k?' selected':''}>${esc(t.n)}</option>`).join('')+'</select></label>';
+const weakTopics=()=>TOPICS.map(t=>{const s=F.top[t.k];const r=s&&s.rec&&s.rec.length>=3?s.rec.reduce((a,b)=>a+b,0)/s.rec.length:null;return{t,r,n:s?s.n:0}});
+
+/* ───────── shell ───────── */
+function courseBar(){
+ $('#courses').innerHTML=Object.keys(COURSES).map(k=>`<button data-c="${k}">${esc(COURSES[k].short)}</button>`).join('');
+ $('#courses').querySelectorAll('button').forEach(b=>b.onclick=()=>{setCourse(b.dataset.c);S.tab='flip';render()});
+}
+function nav(){$('#nav').innerHTML=TABS.map(t=>`<button data-a="tab" data-v="${t[0]}" class="${S.tab===t[0]?'on':''}">${t[1]}</button>`).join('')}
+function render(){stopTimer();nav();({flip:flipHome,sit:sitHome,sort:sortHome,flaw:flawHome,weak:weakView})[S.tab]();window.scrollTo(0,0)}
+function draw(){const r=S.round;if(!r)return render();({flip:flipView,sit:sitView,sort:sortView,flaw:flawView})[r.mode]()}
+
+/* ───────── 1. flip cards (Leitner + retrieval + confidence) ───────── */
+function flipHome(){
+ S.round=null;const now=Date.now();
+ const deck=ALLC.filter(c=>inSel(c.topic));
+ const due=deck.filter(c=>{const s=F.cards[c.id];return !s||s.due<=now});
+ const boxes=[0,1,2,3,4].map(b=>deck.filter(c=>(F.cards[c.id]||{box:0}).box===b).length);
+ $('#app').innerHTML=`<div class="card"><h2>Flip cards</h2>
+ <p class="mute">Retrieval practice with spacing: <b>say or type your answer before you flip</b>, then mark yourself honestly. Cards you know come back less often (1, 3, 7, 14 days); cards you miss come straight back. Topics are mixed so you practise recalling, not just recognising.</p>
+ <div class="row">${topicSelect()}${limitSelect()}<button class="btn" data-a="startFlip"${due.length?'':' disabled'}>Start (${Math.min(due.length,12)} of ${due.length} due)</button><button class="btn ghost" data-a="startFlipAll">Practise any 12</button></div>
+ <h3>Your boxes</h3><div class="row">${['New','Box 1','Box 2','Box 3','Box 4 (mastered)'].map((n,i)=>`<span class="pill${i===4?' done':''}">${n}: ${boxes[i]}</span>`).join('')}</div>
+ <h3>What’s in the deck</h3><ul class="pr"><li><b>Timing:</b> each answer is timed. A correct answer that was slow stays in its box instead of moving up, so you build fluency, not just accuracy. Choose a <b>countdown</b> for a beat-the-clock round (off by default).</li><li><b>Topic cards</b> — name every key principle for a topic.</li><li><b>Principle cards</b> — fill in the missing key words of a principle (the exact terms examiners want).</li><li><b>Definition cards</b> — “state what is meant by…” with the wording the marking instructions accept.</li></ul></div>`;
+}
+function startFlip(all){
+ const now=Date.now();let pool=ALLC.filter(c=>inSel(c.topic));
+ if(!all)pool=pool.filter(c=>{const s=F.cards[c.id];return !s||s.due<=now});
+ pool=shuffle(pool).slice(0,12);
+ S.round={mode:'flip',q:pool,i:0,stage:0,conf:null,typed:'',res:{got:0,near:0,miss:0},again:{},calib:{}};draw();
+}
+function startFlipIds(ids){S.round={mode:'flip',q:shuffle(ALLC.filter(c=>ids.includes(c.id))),i:0,stage:0,conf:null,typed:'',res:{got:0,near:0,miss:0},again:{},calib:{}};S.tab='flip';nav();draw()}
+function flipView(){
+ const r=S.round;if(r.i>=r.q.length)return flipEnd();
+ const c=r.q[r.i],t=TOP[c.topic],s=F.cards[c.id];
+ let h=`<div class="card"><span class="marks">Card ${r.i+1} of ${r.q.length}</span><div class="src"><span class="badge">${esc(t.n)}</span>${c.kind==='def'?'Definition':c.kind==='cloze'?'Key principle':'Topic recall'}${s&&s.box?` · Box ${s.box}`:' · new'}${s&&s.t?` · usually ${s.t} s`:''}${c.kind==='def'?' '+(c.orig?'<span class="tag own">Original question</span>':'<span class="tag sqa">SQA past paper</span>'):''}</div>
+ ${c.ctx?`<div class="ctx">${esc(c.ctx)}</div>`:''}<div class="qtext" style="font-size:1.1rem">${esc(c.front)}</div>${c.cue?`<div class="ctx" style="font-size:1.05rem">${esc(c.cue)}</div>`:''}
+ ${r.stage?'':timerHTML()}<textarea id="ans" placeholder="Say it out loud or type it here before you flip…"${r.stage?' readonly':''}>${esc(r.typed)}</textarea>`;
+ if(!r.stage){
+  h+='<div class="row" style="margin:12px 0"><span class="mute">Flip the card:</span>'+CONF.map(x=>`<button class="btn" data-a="flip" data-v="${x[0]}">${x[1]} — show answer</button>`).join('')+'</div>';
+ }else{
+  h+=`<div class="reveal${c.kind==='topic'?' prin':''}">`+(c.kind==='topic'?'<ul class="pr">'+c.list.map(p=>`<li>${esc(p)}</li>`).join('')+'</ul>':esc(c.back)+(c.words?`<div class="mute" style="margin-top:6px">Missing: <b>${c.words.map(esc).join(', ')}</b></div>`:''))+'</div>';
+  if(c.avoid)h+=`<div class="avoid"><b>Careful:</b> ${esc(c.avoid)}</div>`;
+  const sl=r.slow||r.dt>SLOW[c.kind];
+  h+=`<div class="mute" style="margin:6px 0">${r.timeout?'<b>Time’s up.</b> ':''}Answered in ${r.dt.toFixed(0)} s. ${sl?'That is slow: even if you were right, the card stays in its box until you can recall it faster.':'Fluent recall: good pace.'}</div>`;
+  if(r.conf==='sure')h+='<div class="tip">You said you were sure. If you got it wrong, that is the best moment to fix it: the card will come back soon.</div>';
+  h+='<div class="row"><span class="mute">How did you do?</span><button class="btn" style="background:var(--ok)" data-a="mark" data-v="got">Got it</button><button class="btn" style="background:#d99a00" data-a="mark" data-v="near">Nearly</button><button class="btn" style="background:var(--bad)" data-a="mark" data-v="miss">Missed it</button></div>';
+ }
+ $('#app').innerHTML=h+'</div>';
+ armTimer(!r.stage,()=>{r.typed=($('#ans')||{}).value||'';r.conf='guess';r.stage=1;r.dt=S.limit;r.slow=true;r.timeout=true;draw()});
+}
+function flipMark(res){
+ const r=S.round,c=r.q[r.i];const s=F.cards[c.id]||{box:0,due:0};
+ const slow=r.slow||r.dt>SLOW[c.kind];
+ if(res==='got')s.box=Math.min(Math.max(s.box,1)+(r.conf==='sure'&&!slow?1:0),4);
+ else if(res==='near')s.box=Math.max(1,s.box);
+ else s.box=1;
+ s.due=res==='miss'?Date.now():Date.now()+INT[s.box]*864e5;F.cards[c.id]=s;
+ r.res[res]++;if(res==='got'&&slow)r.res.slow=(r.res.slow||0)+1;s.t=s.t?Math.round((.6*s.t+.4*r.dt)*10)/10:Math.round(r.dt*10)/10;F.rt=F.rt||{n:0,sum:0};F.rt.n++;F.rt.sum+=r.dt;const ok=res==='got';
+ const cb=r.calib[r.conf]=r.calib[r.conf]||{n:0,ok:0};cb.n++;if(ok)cb.ok++;
+ record(r.conf,ok,c.topic,{kind:'c',id:c.id});
+ if(res==='miss'&&!r.again[c.id]){r.again[c.id]=1;r.q.push(c)}
+ r.i++;r.stage=0;r.conf=null;r.typed='';r.slow=false;r.timeout=false;draw();
+}
+function flipEnd(){
+ const r=S.round,n=r.res.got+r.res.near+r.res.miss;
+ $('#app').innerHTML=`<div class="card"><h2>Round finished</h2><p class="score">${r.res.got} got it · ${r.res.near} nearly · ${r.res.miss} missed (of ${n} answers)${r.res.slow?` · ${r.res.slow} correct but slow`:''}</p>${calibText(r.calib)}<p class="mute">Missed cards were shown again once and are back in Box 1. Come back tomorrow: cards you knew are scheduled to return later.</p><div class="row"><button class="btn" data-a="tab" data-v="flip">Back to flip cards</button><button class="btn ghost" data-a="tab" data-v="weak">Confidence &amp; weak spots</button></div></div>`;
+}
+function calibText(c){
+ const o=CONF.filter(x=>c[x[0]]&&c[x[0]].n).map(x=>`${x[1]}: ${c[x[0]].ok}/${c[x[0]].n} right`);
+ return o.length?`<p class="mute">Confidence this round — ${o.join(' · ')}.</p>`:'';
+}
+
+/* ───────── 2. situation → principle ───────── */
+function sitHome(){
+ S.round=null;
+ $('#app').innerHTML=`<div class="card"><h2>Situation → principle</h2>
+ <p class="mute">Read the situation and decide <b>which key principle it needs</b>. Topics are interleaved, so you have to work out the idea rather than rely on knowing which topic you are in. Rate your confidence <i>first</i>, then answer: the gap between confidence and result is what the weak-spots page uses.</p>
+ <div class="row">${topicSelect()}${limitSelect()}<button class="btn" data-a="startSit">Start 10 situations</button></div></div>`;
+}
+function startSit(ids){
+ let pool=ids?QS.filter(q=>ids.includes(q.id)):QS.filter(q=>inSel(q.t));
+ pool=shuffle(pool).slice(0,10);
+ S.round={mode:'sit',q:pool,i:0,conf:null,picked:null,opts:null,ok:0,calib:{},msg:''};S.tab='sit';nav();draw();
+}
+function sitView(){
+ const r=S.round;if(r.i>=r.q.length){$('#app').innerHTML=`<div class="card"><h2>Round finished</h2><p class="score">${r.ok} of ${r.q.length} correct</p>${calibText(r.calib)}<div class="row"><button class="btn" data-a="startSit">Another 10</button><button class="btn ghost" data-a="tab" data-v="weak">Confidence &amp; weak spots</button></div></div>`;return}
+ const q=r.q[r.i];r.opts=r.opts||principleOptions(q);
+ let h=`<div class="card"><span class="marks">${r.i+1} of ${r.q.length}</span><div class="src">${tagOf(q)} ${esc(q.src)}</div>${q.ctx?`<div class="ctx">${esc(q.ctx)}</div>`:''}<div class="qtext">${esc(q.q)}</div>
+ <div class="mute">Which key principle do you need to answer this?</div>${r.picked===null?timerHTML():''}${confRow(r.conf)}${r.msg?`<div class="fb no">${r.msg}</div>`:''}`;
+ h+=r.opts.map((o,i)=>{let cl='opt';if(r.picked!==null){if(o.ok)cl+=' right';else if(i===r.picked)cl+=' wrong'}return `<button class="${cl}" data-a="opt" data-v="${i}"${r.picked!==null?' disabled':''}>${esc(o.text)}</button>`}).join('');
+ if(r.picked!==null){const good=r.picked>=0&&r.opts[r.picked].ok;h+=`<div class="fb ${good?'ok':'no'}">${r.picked<0?'Time’s up — the principle you needed is highlighted.':good?'Correct.':'Not quite — the principle you need is highlighted.'} <b>Topic:</b> ${esc(TOP[q.t].n)}.</div><div class="reveal">${esc(q.pts.join(' '))}</div>${q.avoid?`<div class="avoid"><b>Careful:</b> ${esc(q.avoid)}</div>`:''}<button class="btn" data-a="next">Next</button>`}
+ $('#app').innerHTML=h+'</div>';
+ armTimer(r.picked===null,()=>{if(!r.conf)r.conf='guess';r.picked=-1;const cb=r.calib[r.conf]=r.calib[r.conf]||{n:0,ok:0};cb.n++;record(r.conf,false,q.t,{kind:'q',id:q.id});draw()});
+}
+function sitPick(i){
+ const r=S.round,q=r.q[r.i];
+ if(!r.conf){r.msg='Choose how sure you are first.';return draw()}
+ r.msg='';r.picked=i;const ok=r.opts[i].ok;if(ok)r.ok++;
+ const cb=r.calib[r.conf]=r.calib[r.conf]||{n:0,ok:0};cb.n++;if(ok)cb.ok++;
+ record(r.conf,ok,q.t,{kind:'q',id:q.id});draw();
+}
+
+/* ───────── 3. sort & match ───────── */
+function sortHome(){
+ S.round=null;
+ $('#app').innerHTML=`<div class="card"><h2>Sort &amp; match</h2>
+ <p class="mute">Six key principles from three topics are mixed up. Tap a principle, then tap the topic it belongs to. The topics come from the same unit, so the principles look alike: slow down and read each one.</p>
+ <div class="row">${topicSelect()}<button class="btn" data-a="startSort">Start</button></div></div>`;
+}
+function startSort(){
+ const cand=TOPICS.filter(t=>inSel(t.k));const anchor=shuffle(cand.length?cand:TOPICS)[0];
+ let others=shuffle(TOPICS.filter(t=>t.k!==anchor.k&&t.u===anchor.u));
+ if(others.length<2)others=others.concat(shuffle(TOPICS.filter(t=>t.k!==anchor.k&&t.u!==anchor.u)));
+ const bs=[anchor].concat(others.slice(0,2));
+ let items=[];bs.forEach(t=>shuffle(t.pr).slice(0,2).forEach(p=>items.push({id:'i'+items.length,text:p,topic:t.k})));
+ S.round={mode:'sort',buckets:shuffle(bs),items:shuffle(items),place:{},sel:null,checked:false,score:0};S.tab='sort';nav();draw();
+}
+function sortView(){
+ const r=S.round;
+ const chip=(it,extra)=>`<button class="opt${r.sel===it.id?' sel':''}${extra||''}" data-a="${r.checked?'none':(r.place[it.id]?'unplace':'sel')}" data-v="${it.id}">${esc(it.text)}</button>`;
+ const pool=r.items.filter(i=>!r.place[i.id]);
+ let h=`<div class="card"><h2>Sort the principles</h2><p class="mute">${r.checked?'':'Tap a principle, then tap its topic. Tap a placed principle to move it back.'}</p>`;
+ if(pool.length)h+='<h3>To place</h3>'+pool.map(i=>chip(i)).join('');
+ h+=r.buckets.map(b=>{
+  const mine=r.items.filter(i=>r.place[i.id]===b.k);
+  return `<div class="bucket${r.sel&&!r.checked?' hot':''}" ${r.sel&&!r.checked?`data-a="put" data-v="${b.k}" style="cursor:pointer"`:''}><h4>${esc(b.n)}</h4>`+mine.map(i=>{let ex='';if(r.checked)ex=i.topic===b.k?' right':' wrong';return chip(i,ex)+(r.checked&&i.topic!==b.k?`<div class="mute" style="margin:-2px 0 6px 6px">Belongs in: ${esc(TOP[i.topic].n)}</div>`:'')}).join('')+'</div>';
+ }).join('');
+ if(r.checked)h+=`<p class="score">${r.score} of ${r.items.length} correct</p><div class="row"><button class="btn" data-a="startSort">Another round</button></div>`;
+ else h+=`<div class="row" style="margin-top:10px"><button class="btn" data-a="check"${pool.length?' disabled':''}>Check</button></div>`;
+ $('#app').innerHTML=h+'</div>';
+}
+function sortCheck(){
+ const r=S.round;r.checked=true;r.score=0;
+ r.items.forEach(i=>{const ok=r.place[i.id]===i.topic;if(ok)r.score++;record(null,ok,i.topic)});draw();
+}
+
+/* ───────── 4. spot the flaw ───────── */
+function flawHome(){
+ S.round=null;const n=QS.filter(q=>q.avoid&&inSel(q.t)).length;
+ $('#app').innerHTML=`<div class="card"><h2>Spot the flaw</h2>
+ <p class="mute">A pupil has answered an exam question. <b>Would it earn the marks?</b> Half the answers are right; the rest contain a typical error from the marking instructions or course reports (${n} questions here carry a “this is not accepted” note). Judging an answer teaches you what the examiner is looking for.</p>
+ <div class="row">${topicSelect()}${limitSelect()}<button class="btn" data-a="startFlaw">Start 8 answers</button></div></div>`;
+}
+function startFlaw(){
+ const pool=QS.filter(q=>inSel(q.t));const withAv=shuffle(pool.filter(q=>q.avoid)),rest=shuffle(pool.filter(q=>!q.avoid));
+ const pick=withAv.slice(0,6).concat(rest).slice(0,8);
+ const items=shuffle(pick).map((q,i)=>{const good=Math.random()<.5;const wr=q.links.slice(1);return{q,good,ans:good?q.links[0]:wr[Math.floor(Math.random()*wr.length)]}});
+ S.round={mode:'flaw',q:items,i:0,conf:null,picked:null,ok:0,calib:{},msg:''};S.tab='flaw';nav();draw();
+}
+function flawView(){
+ const r=S.round;if(r.i>=r.q.length){$('#app').innerHTML=`<div class="card"><h2>Round finished</h2><p class="score">${r.ok} of ${r.q.length} judged correctly</p>${calibText(r.calib)}<div class="row"><button class="btn" data-a="startFlaw">Another 8</button><button class="btn ghost" data-a="tab" data-v="weak">Confidence &amp; weak spots</button></div></div>`;return}
+ const it=r.q[r.i],q=it.q;
+ let h=`<div class="card"><span class="marks">${r.i+1} of ${r.q.length}</span><div class="src">${tagOf(q)} ${esc(q.src)} · <span class="badge">${esc(TOP[q.t].n)}</span></div>${q.ctx?`<div class="ctx">${esc(q.ctx)}</div>`:''}<div class="qtext">${esc(q.q)}</div>
+ <div class="mute">A pupil writes:</div><div class="reveal" style="background:#fff;border-color:var(--line)">“${esc(it.ans)}”</div>
+ <div class="mute">Would this answer earn the marks?</div>${r.picked===null?timerHTML():''}${confRow(r.conf)}${r.msg?`<div class="fb no">${r.msg}</div>`:''}`;
+ if(r.picked===null)h+='<div class="row"><button class="btn" data-a="judge" data-v="1" style="background:var(--ok)">Yes, full marks</button><button class="btn" data-a="judge" data-v="0" style="background:var(--bad)">No, something is missing or wrong</button></div>';
+ else{
+  const right=(r.picked===it.good);if(r.picked==='t')h+='<div class="fb no">Time’s up.</div>';
+  h+=`<div class="fb ${right?'ok':'no'}">${right?'Correct. ':'Not quite. '}${it.good?'This answer earns the marks.':'This answer would lose marks.'}</div>`;
+  h+=`<h3>What the mark scheme wants</h3><div class="reveal">${esc(q.pts.join(' '))}</div>${q.avoid?`<div class="avoid"><b>Examiner note:</b> ${esc(q.avoid)}</div>`:''}<button class="btn" data-a="next">Next</button>`;
+ }
+ $('#app').innerHTML=h+'</div>';
+ armTimer(r.picked===null,()=>{if(!r.conf)r.conf='guess';r.picked='t';const cb=r.calib[r.conf]=r.calib[r.conf]||{n:0,ok:0};cb.n++;record(r.conf,false,it.q.t,{kind:'q',id:it.q.id});draw()});
+}
+function flawJudge(v){
+ const r=S.round,it=r.q[r.i];
+ if(!r.conf){r.msg='Choose how sure you are first.';return draw()}
+ r.msg='';r.picked=!!(+v);const ok=r.picked===it.good;if(ok)r.ok++;
+ const cb=r.calib[r.conf]=r.calib[r.conf]||{n:0,ok:0};cb.n++;if(ok)cb.ok++;
+ record(r.conf,ok,it.q.t,{kind:'q',id:it.q.id});draw();
+}
+
+/* ───────── 5. confidence & weak spots ───────── */
+function weakView(){
+ S.round=null;const cf=F.conf;const total=CONF.reduce((a,c)=>a+(cf[c[0]]?cf[c[0]].n:0),0);
+ let h='<div class="card"><h2>Confidence &amp; weak spots</h2>';
+ if(!total&&!Object.keys(F.top).length){h+='<p class="mute">Nothing here yet. Work through a few rounds and this page will show how well your confidence matches your results, and which topics need attention.</p></div>'+PIO.html();$('#app').innerHTML=h;PIO.wire();return}
+ h+='<p class="mute">Knowing what you don’t know is the skill that makes revision efficient. Compare how sure you felt with how often you were right.</p><table class="t"><tr><th>You said</th><th>Answers</th><th>Right</th></tr>';
+ CONF.forEach(c=>{const x=cf[c[0]]||{n:0,ok:0};h+=`<tr><td>${c[1]}</td><td>${x.n}</td><td>${x.n?Math.round(100*x.ok/x.n)+'%':'–'}</td></tr>`});
+ h+='</table>';
+ if(F.rt&&F.rt.n)h+=`<p class="mute">Average time to answer a flip card: <b>${(F.rt.sum/F.rt.n).toFixed(0)} s</b>.</p>`;
+ const s=cf.sure,g=cf.guess;
+ if(s&&s.n>=5&&s.ok/s.n<.75)h+=`<div class="tip"><b>Over-confident:</b> you were right only ${Math.round(100*s.ok/s.n)}% of the time when you felt sure. Re-read the explanations of your confident mistakes below.</div>`;
+ else if(g&&g.n>=5&&g.ok/g.n>.7)h+='<div class="tip"><b>Under-confident:</b> you often get it right when you think you’re guessing. You know more than you think.</div>';
+ else if(total>=10)h+='<div class="tip">Your confidence is well matched to your results.</div>';
+ h+='</div>';
+ const w=weakTopics().filter(x=>x.r!==null).sort((a,b)=>a.r-b.r);
+ h+='<div class="card"><h2>Topics, weakest first</h2>';
+ if(!w.length)h+='<p class="mute">Answer at least 3 questions or cards in a topic to see it here.</p>';
+ else h+=w.map(x=>`<div class="row" style="margin:6px 0"><div style="width:230px">${esc(x.t.n)}</div><div class="bar ${x.r<.5?'low':x.r<.75?'mid':''}"><i style="width:${Math.round(x.r*100)}%"></i></div><span class="mute">${Math.round(x.r*100)}% (last ${Math.min(x.n,10)})</span></div>`).join('');
+ const weak3=w.filter(x=>x.r<.75).slice(0,3).map(x=>x.t.k);
+ h+='<div class="row" style="margin-top:12px">'+(weak3.length?`<button class="btn" data-a="weakSit" data-v="${weak3.join(',')}">Practise my ${weak3.length} weakest topic${weak3.length>1?'s':''}</button>`:'')+'</div></div>';
+ const hq=F.hyper.filter(x=>x.kind==='q').map(x=>x.id),hc=F.hyper.filter(x=>x.kind==='c').map(x=>x.id);
+ h+=`<div class="card"><h2>Confident mistakes</h2><p class="mute">Things you were <b>sure</b> about but got wrong. These are the easiest errors to correct, because you notice the surprise.</p>`;
+ if(!hq.length&&!hc.length)h+='<p class="mute">None right now — good.</p>';
+ else h+=`<div class="row">${hq.length?`<button class="btn" data-a="hyperQ">Retry ${hq.length} situation${hq.length>1?'s':''}</button>`:''}${hc.length?`<button class="btn ghost" data-a="hyperC">Review ${hc.length} card${hc.length>1?'s':''}</button>`:''}</div>`;
+ h+='</div><div class="card"><div class="row"><button class="btn ghost" data-a="reset">Reset my progress for this course</button></div></div>'+PIO.html();
+ $('#app').innerHTML=h;PIO.wire();
+}
+
+/* ───────── events ───────── */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-a]');if(!b||b.tagName==='SELECT')return;const a=b.dataset.a,v=b.dataset.v,r=S.round;
+ if(a==='tab'){S.tab=v;S.round=null;render()}
+ else if(a==='startFlip')startFlip(false);
+ else if(a==='startFlipAll')startFlip(true);
+ else if(a==='flip'){r.typed=($('#ans')||{}).value||'';r.conf=v;r.stage=1;r.dt=(Date.now()-r.t0)/1000;r.slow=false;r.timeout=false;draw()}
+ else if(a==='mark')flipMark(v);
+ else if(a==='startSit')startSit();
+ else if(a==='conf'){r.conf=v;r.msg='';draw()}
+ else if(a==='opt')sitPick(+v);
+ else if(a==='next'){r.i++;r.conf=null;r.picked=null;r.opts=null;r.msg='';draw()}
+ else if(a==='startSort')startSort();
+ else if(a==='sel'){r.sel=r.sel===v?null:v;draw()}
+ else if(a==='put'){if(r.sel){r.place[r.sel]=v;r.sel=null;draw()}}
+ else if(a==='unplace'){delete r.place[v];draw()}
+ else if(a==='check')sortCheck();
+ else if(a==='startFlaw')startFlaw();
+ else if(a==='judge')flawJudge(v);
+ else if(a==='weakSit'){S.topics=v.split(',');startSit(QS.filter(q=>S.topics.includes(q.t)).map(q=>q.id))}
+ else if(a==='hyperQ')startSit(F.hyper.filter(x=>x.kind==='q').map(x=>x.id));
+ else if(a==='hyperC')startFlipIds(F.hyper.filter(x=>x.kind==='c').map(x=>x.id));
+ else if(a==='reset'){if(confirm('Delete your flashcard progress for '+C.short+'?')){ST[CKEY]={};setCourse(CKEY);persist();render()}}
+});
+document.addEventListener('change',e=>{const s=e.target;if(s.dataset&&s.dataset.a==='limit'){S.limit=+s.value||0;try{localStorage.setItem('explainTrainer.flash.limit',S.limit)}catch(x){}render();return}if(s.dataset&&s.dataset.a==='topic'){S.topics=s.value==='all'?null:[s.value];render()}});
+try{S.limit=+localStorage.getItem('explainTrainer.flash.limit')||0}catch(e){}
+courseBar();
+{const p=new URLSearchParams(location.search).get('course')||location.hash.replace('#','');let k=p;try{k=k||localStorage.getItem('explainTrainer.course')}catch(e){}setCourse(k||'higher');}
+const _qs=new URLSearchParams(location.search).get('tab');if(_qs&&TABS.some(t=>t[0]===_qs))S.tab=_qs;
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Explain Question Trainer</title>
+<style>
+:root{--ink:#1d2433;--mute:#5d6678;--line:#d9dee8;--bg:#f5f7fb;--card:#fff;--acc:#2456c7;--accbg:#e8eefc;
+--ok:#1b7f4b;--okbg:#e4f5ec;--bad:#b3261e;--badbg:#fdeceb;--warn:#a65a00;--warnbg:#fff3e0;--prin:#c2570c;--prinbg:#fff1e6}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:#14234b;color:#fff;padding:14px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:2px 0 0;color:#c4d0f0;font-size:.9rem}
+#courses{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+#courses button{border:1px solid #6f86c9;background:transparent;color:#dbe4ff;padding:5px 14px;border-radius:999px;font:inherit;font-size:.9rem;cursor:pointer}
+#courses button.on{background:#fff;color:#14234b;border-color:#fff;font-weight:700}
+.rad{display:flex;gap:9px;align-items:flex-start;margin:6px 0;cursor:pointer}.rad input{margin-top:5px;transform:scale(1.2)}
+nav{display:flex;gap:6px;flex-wrap:wrap;padding:10px 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav button{border:1px solid var(--line);background:#fff;padding:7px 14px;border-radius:999px;font:inherit;cursor:pointer;color:var(--ink)}
+nav button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+main{max-width:860px;margin:0 auto;padding:18px 16px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:0 0 14px}
+h2{margin:0 0 8px;font-size:1.15rem}h3{margin:14px 0 6px;font-size:1rem}
+.mute{color:var(--mute);font-size:.92rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select,button.btn,textarea{font:inherit}
+select{padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;max-width:100%}
+button.btn{background:var(--acc);color:#fff;border:0;padding:9px 16px;border-radius:8px;cursor:pointer}
+button.btn.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+button.btn:disabled{opacity:.45;cursor:default}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:10px 0}
+.lv{border:2px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff;text-align:left;font:inherit;color:var(--ink)}
+.lv.on{border-color:var(--acc);background:var(--accbg)}
+.lv b{display:block}
+.ctx{background:#f0f2f7;border-left:4px solid #8a94ab;padding:9px 12px;border-radius:4px;margin:8px 0}
+.qtext{font-weight:600;margin:8px 0}
+.src{font-size:.82rem;color:var(--mute)}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 8px;margin-left:4px;vertical-align:1px}
+.tag.sqa{background:#e3edff;color:#1c43a0}.tag.own{background:#efe6fb;color:#6b2fb0}
+.marks{float:right;font-size:.85rem;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 8px}
+.tip{background:var(--warnbg);border:1px solid #f3d29b;border-radius:8px;padding:8px 12px;font-size:.92rem;margin:8px 0}
+.step{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+.step h3{margin:0 0 6px}
+.badge{display:inline-block;background:var(--prinbg);color:var(--prin);border-radius:6px;padding:1px 8px;font-size:.8rem;font-weight:700;margin-right:6px}
+.badge.b2{background:var(--accbg);color:var(--acc)}
+.opt{display:block;width:100%;text-align:left;border:2px solid var(--line);background:#fff;border-radius:9px;padding:9px 12px;margin:7px 0;font:inherit;cursor:pointer;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+textarea{width:100%;min-height:110px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;resize:vertical}
+.reveal{background:var(--okbg);border:1px solid #a9dcc0;border-radius:8px;padding:9px 12px;margin:8px 0}
+.reveal.prin{background:var(--prinbg);border-color:#f2c9a6}
+.fb{margin:8px 0;padding:8px 12px;border-radius:8px}
+.fb.ok{background:var(--okbg);color:#12562f}.fb.no{background:var(--badbg);color:#7a1a14}
+.pt{display:flex;gap:9px;align-items:flex-start;margin:6px 0;cursor:pointer}
+.pt input{margin-top:5px;transform:scale(1.2)}
+.avoid{background:var(--badbg);border-radius:8px;padding:8px 12px;margin:8px 0;font-size:.92rem}
+.score{font-size:1.1rem;font-weight:700}
+ul.pr{margin:6px 0;padding-left:20px}ul.pr li{margin:6px 0}
+.tcard{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.pill{font-size:.78rem;padding:1px 8px;border-radius:999px;background:var(--accbg);color:var(--acc);margin-left:4px;white-space:nowrap}
+.pill.done{background:var(--okbg);color:var(--ok)}
+details{margin:8px 0}summary{cursor:pointer;font-weight:600}
+.unit{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 0 6px}
+footer{text-align:center;color:var(--mute);font-size:.82rem;padding:20px}
+</style>
+</head>
+<body>
+<header><h1 id="h1">Explain Question Trainer</h1><p id="sub"></p><div id="courses"></div><p style="margin:10px 0 0"><a id="flashlink" href="flashcards.html" style="color:#cfe0ff">Key principle flashcards &amp; matching →</a></p></header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<footer>Questions tagged “SQA past paper” and their marking points are condensed from SQA past papers and marking instructions; those tagged “Original question” were written to fill gaps and follow the same style. Your progress is saved in this browser only.</footer>
+
+<script>
+/* ───────────────────────── DATA (inlined from src/data_*.js by build.py) ───────────────────────── */
+/*__PROGIO__*/
+const COURSES={};
+/*__DATA__*/
+
+const TIPS={
+ explain:'<b>How to answer an “explain” question:</b> 1) identify the principle you need; 2) link it to the situation in the question, cause → effect, in steps; 3) one point per mark; 4) use the key physics terms.',
+ define:'<b>How to answer a “what is meant by” question:</b> use the exact physics terms of the definition. Every key term counts, and the marking instructions reject near‑misses (see the “Careful” note). Here the “principle” is the idea the definition is built on.',
+ describe:'<b>How to answer a “describe” question:</b> say what you would do or what you would see, in order, with the key details (for example that a change is gradual). A describe question does not ask you to explain why.',
+ open:'<b>How to answer an open-ended question (3 marks):</b> there is no fixed list of points. You are marked on how well you show understanding, from 0 to 3. Identify the physics that is relevant, then link the ideas in a logical order so that they answer the question asked.',
+ justify:'<b>How to answer a “state … justify” question:</b> 1) state your decision first (it can be worth a mark, and if it is wrong the justification often earns nothing); 2) justify it using the principle, linking cause → effect.'
+};
+
+/* ───────────────────────── SETUP ───────────────────────── */
+let C,TOPICS,TOP,QS,CKEY='h';
+function setCourse(k){
+ if(!COURSES[k])k='higher';
+ C=COURSES[k];CKEY=k;TOPICS=C.topics;TOP={};TOPICS.forEach(t=>TOP[t.k]=t);
+ QS=C.raw.map((r,i)=>({id:C.idp+i,t:r[0],src:r[1],ctx:r[2],q:r[3],pr:r[4],links:r[5],pts:r[6],avoid:r[7]||null,gate:!!r[8],alt:r[9]||null,
+  orig:/^Original/.test(r[1]),open:r[10]==='open',kind:r[10]==='open'?'open':(/justify/i.test(r[3])?'justify':(/^(State what is meant|Explain what is meant|State the principle|State the conditions)/i.test(r[3])?'define':(/^Describe/i.test(r[3])?'describe':'explain')))}));
+ QS.forEach(q=>q.marks=q.open?3:q.pts.length);
+ try{localStorage.setItem('explainTrainer.course',k)}catch(e){}
+ const h=document.getElementById('h1');if(h)h.textContent='Explain Question Trainer — '+C.short;
+ const sub=document.getElementById('sub');if(sub)sub.textContent=C.name+' · explain'+(QS.some(q=>q.open)?', justify and open-ended':' and justify')+' questions · build your answer from the key principle';
+ document.querySelectorAll('#courses button').forEach(b=>b.classList.toggle('on',b.dataset.c===k));
+ document.title=C.name+' – Explain Question Trainer';
+ const fl=document.getElementById('flashlink');if(fl)fl.href='flashcards.html?course='+k;
+}
+const KEY='higherExplainTrainer.v1';
+let store={};try{store=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const st=(l,id)=>(store['L'+l]||{})[id];
+const rec=(l,id,v)=>{store['L'+l]=store['L'+l]||{};const o=store['L'+l][id];if(o===undefined||v>o)store['L'+l][id]=v;save()};
+
+const tagOf=q=>q.orig?'<span class="tag own">Original question</span>':'<span class="tag sqa">SQA past paper</span>';
+const S={source:'all',tab:'practise',level:1,topic:'all',cur:null,queue:[],stage:0,sel:{},self:{},ticks:[],showEx:false};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const nrm=t=>t.map?t:[t];
+
+function principleOptions(q){
+ const t=TOP[q.t];const correct=t.pr[q.pr];const alt=(C.alt||{})[q.t+'|'+q.src]||q.alt||[];
+ // same-topic principles first (the plausible wrong answers), then other topics from the same unit
+ let pool=shuffle(t.pr.filter((_,i)=>i!==q.pr&&!alt.includes(i)));
+ if(pool.length<3){let other=[];TOPICS.filter(x=>x.u===t.u&&x.k!==t.k).forEach(x=>other=other.concat(x.pr));pool=pool.concat(shuffle(other))}
+ const opts=[{text:correct,ok:true}].concat(pool.slice(0,3).map(text=>({text,ok:false})));
+ return shuffle(opts);
+}
+function linkOptions(q){return shuffle(q.links.map((text,i)=>({text,ok:i===0})))}
+
+/* ───────────────────────── NAV ───────────────────────── */
+function nav(){
+ const tabs=[['practise','Practise'],['examples','Worked examples'],['principles','Key principles'],['progress','My progress']];
+ $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${l}</button>`).join('');
+ $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.cur=null;render()});
+}
+function courseBar(){
+ $('#courses').innerHTML=Object.keys(COURSES).map(k=>`<button data-c="${k}">${esc(COURSES[k].short)}</button>`).join('');
+ $('#courses').querySelectorAll('button').forEach(b=>b.onclick=()=>{setCourse(b.dataset.c);S.topic='all';S.cur=null;S.tab='practise';render()});
+}
+function render(){nav();({practise,examples,principles,progress})[S.tab]();window.scrollTo(0,0)}
+
+/* ───────────────────────── PRACTISE ───────────────────────── */
+const LV=[
+ ['Level 1 — Guided','Two steps. Pick the key principle, then pick the explanation that links it to the question.'],
+ ['Level 2 — Structured','The same two steps, but you write each part yourself. Reveal the model answer and mark yourself.'],
+ ['Level 3 — Full question','Write the whole answer as in the exam, then check against the mark scheme.']];
+function topicOptions(){
+ let h='<option value="all">All topics</option>',u='';
+ TOPICS.forEach(t=>{if(t.u!==u){if(u)h+='</optgroup>';h+=`<optgroup label="${esc(t.u)}">`;u=t.u}
+  h+=`<option value="${t.k}" ${S.topic===t.k?'selected':''}>${esc(t.n)} (${QS.filter(q=>q.t===t.k&&srcOK(q)).length})</option>`});
+ return h+'</optgroup>';
+}
+function practise(){
+ if(S.cur){return question()}
+ $('#app').innerHTML=`<div class="card"><h2>Choose a topic and a level</h2>
+ <div class="row"><label>Topic <select id="topic">${topicOptions()}</select></label>
+ <label>Questions <select id="source"><option value="all" ${S.source==='all'?'selected':''}>All questions</option><option value="sqa" ${S.source==='sqa'?'selected':''}>SQA past papers only</option><option value="own" ${S.source==='own'?'selected':''}>Original questions only</option></select></label></div>
+ <div class="levels">${LV.map((l,i)=>`<button class="lv ${S.level===i+1?'on':''}" data-l="${i+1}"><b>${l[0]}</b><span class="mute">${l[1]}</span></button>`).join('')}</div>
+ <div class="row"><button class="btn" id="go">Start</button><span class="mute" id="cnt"></span></div></div>
+ <div class="card"><h3 style="margin-top:0">Why two steps?</h3><p class="mute" style="margin:0">Most marks on explain questions are lost by writing facts that are true but don’t answer the question. Naming the <span class="badge">key principle</span> first, then <span class="badge b2">linking it</span> to the situation, gives you a structure that works for any explain question.</p></div>`;
+ $('#topic').onchange=e=>{S.topic=e.target.value;cnt()};
+ $('#source').onchange=e=>{S.source=e.target.value;S.cur=null;render()};
+ document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>{S.level=+b.dataset.l;document.querySelectorAll('.lv').forEach(x=>x.classList.toggle('on',x===b))});
+ $('#go').onclick=startSet;cnt();
+}
+function pickList(){return QS.filter(q=>(S.topic==='all'||q.t===S.topic)&&srcOK(q))}
+function srcOK(q){return S.source==='all'||(S.source==='sqa'&&!q.orig)||(S.source==='own'&&q.orig)}
+function cnt(){const n=pickList().length;$('#cnt').textContent=n+' question'+(n===1?'':'s')+' available'}
+function startSet(){
+ const l=pickList();
+ if(!l.length){alert('No questions match that topic and question type. Try “All questions”.');return}
+ // unseen / lowest score first, then shuffled within groups
+ const score=q=>{const v=st(S.level,q.id);return v===undefined?-1:v};
+ S.queue=shuffle(l).sort((a,b)=>score(a)-score(b));
+ next();
+}
+function next(){
+ S.cur=S.queue.shift();
+ if(!S.cur){S.queue=[];startSet();return}
+ S.stage=0;S.sel={};S.self={};S.ticks=[];S.showEx=false;S.openScore=undefined;S.pOpts=null;S.lOpts=null;
+ if(S.level===1){S.pOpts=principleOptions(S.cur);S.lOpts=linkOptions(S.cur)}
+ render();
+}
+function head(q){
+ const t=TOP[q.t],m=q.marks;
+ return `<div class="card"><span class="marks">${m} mark${m>1?'s':''}</span>
+ <div class="src">${esc(t.u)} · ${esc(t.n)} · ${q.orig?'':esc(q.src)+' '}${tagOf(q)} · Level ${S.level}</div>
+ ${q.ctx?`<div class="ctx">${esc(q.ctx)}</div>`:''}<div class="qtext">${esc(q.q)}</div>
+ <div class="tip">${TIPS[q.kind]}</div>
+ <button class="btn ghost" id="exbtn">${S.showEx?'Hide':'Show'} an example of this question type</button><div id="ex"></div></div>`;
+}
+function exampleHTML(q){
+ // worked example: a *different* question of the same topic if there is one, else this question's principle only
+ const others=QS.filter(x=>x.t===q.t&&x.id!==q.id);const e=others.length?others[0]:null;
+ if(!e)return `<div class="reveal prin"><b>Key principle for this topic:</b><ul class="pr">${TOP[q.t].pr.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>`;
+ return workedHTML(e,'Worked example — a different question on the same topic');
+}
+function workedHTML(e,title){
+ return `<div class="reveal prin"><b>${title}</b><div class="src" style="margin-top:4px">${e.orig?'':esc(e.src)+' '}${tagOf(e)}</div>
+ ${e.ctx?`<div class="ctx" style="background:#fff">${esc(e.ctx)}</div>`:''}<div class="qtext">${esc(e.q)}</div>
+ <p><span class="badge">1 Principle</span> ${esc(TOP[e.t].pr[e.pr])}</p>
+ <p><span class="badge b2">2 Link</span> ${esc(e.links[0])}</p>
+ <b>${e.open?'Ideas that could earn marks (marked 0–3 on understanding)':'Marking points'}</b><ul class="pr">${e.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${e.avoid?`<div class="avoid"><b>Careful:</b> ${esc(e.avoid)}</div>`:''}</div>`;
+}
+function question(){
+ const q=S.cur;let h=head(q);
+ if(S.level===1)h+=level1(q);else if(S.level===2)h+=level2(q);else h+=level3(q);
+ $('#app').innerHTML=h;
+ $('#exbtn').onclick=()=>{S.showEx=!S.showEx;$('#ex').innerHTML=S.showEx?exampleHTML(q):'';$('#exbtn').textContent=(S.showEx?'Hide':'Show')+' an example of this question type'};
+ if(S.showEx)$('#ex').innerHTML=exampleHTML(q);
+ bind(q);
+}
+function optsHTML(opts,key){
+ const chosen=S.sel[key];
+ return opts.map((o,i)=>{let c='opt';if(chosen!==undefined){if(o.ok)c+=' right';else if(chosen===i)c+=' wrong'}
+  return `<button class="${c}" data-k="${key}" data-i="${i}" ${chosen!==undefined?'disabled':''}>${esc(o.text)}</button>`}).join('');
+}
+function level1(q){
+ let h=`<div class="step"><h3><span class="badge">Step 1</span> Which key principle do you need?</h3>${optsHTML(S.pOpts,'p')}`;
+ if(S.sel.p!==undefined){const ok=S.pOpts[S.sel.p].ok;
+  h+=`<div class="fb ${ok?'ok':'no'}">${ok?'Yes — that is the principle this question is built on.':'Not quite. The other options are real physics, but this question depends on: <b>'+esc(TOP[q.t].pr[q.pr])+'</b>'}</div>`}
+ h+='</div>';
+ if(S.sel.p!==undefined){
+  h+=`<div class="step"><h3><span class="badge b2">Step 2</span> Which answer links the principle to this situation?</h3>${optsHTML(S.lOpts,'l')}`;
+  if(S.sel.l!==undefined){const ok=S.lOpts[S.sel.l].ok;
+   h+=`<div class="fb ${ok?'ok':'no'}">${ok?'Correct — it uses the principle and links cause to effect.':'Not quite. The correct answer is highlighted: it applies the principle step by step to this situation.'}</div>`}
+  h+='</div>';
+ }
+ if(S.sel.l!==undefined){
+  const sc=(S.pOpts[S.sel.p].ok?1:0)+(S.lOpts[S.sel.l].ok?1:0);
+  h+=markScheme(q)+`<div class="card"><span class="score">${sc}/2 steps right</span> <div class="row" style="margin-top:8px"><button class="btn" id="nx">Next question</button><button class="btn ghost" id="bk">Back to topics</button></div></div>`;
+  rec(1,q.id,sc);
+ }
+ return h;
+}
+function level2(q){
+ const a=S.stage;let h='';
+ h+=`<div class="step"><h3><span class="badge">Step 1</span> Name the key principle you will use</h3>
+  <textarea id="t1" placeholder="Write the principle in your own words…" ${a>0?'disabled':''}>${esc(S.t1||'')}</textarea>`;
+ if(a===0)h+=`<p><button class="btn" id="r1">Show the model principle</button></p>`;
+ else{h+=`<div class="reveal prin"><b>Model principle:</b> ${esc(TOP[q.t].pr[q.pr])}</div>${selfBtns('s1','Did you identify it?')}`}
+ h+='</div>';
+ if(a>=1&&S.self.s1!==undefined){
+  h+=`<div class="step"><h3><span class="badge b2">Step 2</span> Link the principle to the question</h3>
+   <textarea id="t2" placeholder="Now apply it: cause → effect, in the context of this question…" ${a>1?'disabled':''}>${esc(S.t2||'')}</textarea>`;
+  if(a===1)h+=`<p><button class="btn" id="r2">Show the model answer</button></p>`;
+  else h+=`<div class="reveal"><b>Model link:</b> ${esc(q.links[0])}</div>${selfBtns('s2','Did your link say the same thing?')}`;
+  h+='</div>';
+ }
+ if(a>=2&&S.self.s2!==undefined){
+  const sc=(S.self.s1==='y'?1:0)+(S.self.s2==='y'?1:0);
+  h+=markScheme(q)+`<div class="card"><span class="score">${sc}/2 steps right</span><div class="row" style="margin-top:8px"><button class="btn" id="nx">Next question</button><button class="btn ghost" id="bk">Back to topics</button></div></div>`;
+  rec(2,q.id,sc);
+ }
+ return h;
+}
+function selfBtns(k,label){
+ const v=S.self[k];
+ return `<div class="row"><span class="mute">${label}</span>
+  <button class="btn ${v==='y'?'':'ghost'}" data-s="${k}" data-v="y" ${v?'disabled':''}>Yes</button>
+  <button class="btn ${v==='n'?'':'ghost'}" data-s="${k}" data-v="n" ${v?'disabled':''}>Not really</button></div>`;
+}
+function level3(q){
+ const a=S.stage;
+ let h=`<div class="step"><h3>Write your full answer</h3><textarea id="t3" style="min-height:160px" placeholder="Write the answer as you would in the exam…" ${a>0?'disabled':''}>${esc(S.t3||'')}</textarea>`;
+ if(a===0)h+=`<p><button class="btn" id="r3">Show the mark scheme</button></p>`;
+ h+='</div>';
+ if(a>0){
+  const tot=q.marks;const got=q.open?(S.openScore===undefined?0:S.openScore):S.ticks.filter(Boolean).length;
+  if(q.open){
+   h+=`<div class="card"><h3 style="margin-top:0">Open-ended question — mark yourself 0 to 3</h3><p class="mute" style="margin:0 0 4px">Responses may include ideas such as:</p><ul class="pr">${q.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>
+    ${OPEN_D.map(d=>`<label class="rad"><input type="radio" name="os" value="${d[0]}" ${S.openScore!==undefined&&S.openScore===+d[0]?'checked':''}><span><b>${d[0]}</b> — ${esc(d[1])}</span></label>`).join('')}
+    <div class="score" id="sc3">${S.openScore===undefined?'Choose a mark':got+'/3'}</div></div>`;
+  }else{
+   h+=`<div class="card"><h3 style="margin-top:0">Mark yourself, one mark per point</h3>
+   ${q.pts.map((p,i)=>`<label class="pt"><input type="checkbox" data-i="${i}" ${S.ticks[i]?'checked':''}><span>${esc(p)}</span></label>`).join('')}
+   ${q.avoid?`<div class="avoid"><b>Careful:</b> ${esc(q.avoid)}</div>`:''}
+   ${q.gate?`<div class="tip">In this question the first point must be right to score the rest — a wrong decision earns no marks for the justification.</div>`:''}
+   <div class="score" id="sc3">${got}/${tot}</div></div>`;
+  }
+  h+=`<div class="reveal prin"><b>The key principle behind this question:</b> ${esc(TOP[q.t].pr[q.pr])}</div>
+   <div class="reveal"><b>A model answer, linked:</b> ${esc(q.links[0])}</div>
+   <div class="card"><div class="row"><button class="btn" id="nx">Next question</button><button class="btn ghost" id="bk">Back to topics</button></div></div>`;
+ }
+ return h;
+}
+const OPEN_D=[['3','Good understanding: the physics is correct and relevant, and the ideas are linked logically so the question is fully answered.'],['2','Reasonable understanding: relevant physics is used, but there are gaps, minor errors or the link between ideas is not complete.'],['1','Limited understanding: some relevant physics is stated, but it is not applied to the question or has a significant error.'],['0','No relevant physics, or the answer does not address the question.']];
+const openDesc=()=>'<div class="tip"><b>How the 3 marks are decided:</b><br>'+OPEN_D.map(d=>'<b>'+d[0]+'</b> — '+d[1]).join('<br>')+'</div>';
+function markScheme(q){
+ return `<div class="card"><h3 style="margin-top:0">${q.open?'Open-ended question — marked 0 to 3 on understanding':'Mark scheme ('+q.marks+' mark'+(q.marks>1?'s':'')+')'}</h3>${q.open?'<p class="mute" style="margin:0 0 4px">Responses may include ideas such as:</p>':''}<ul class="pr">${q.pts.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>${q.open?openDesc():''}
+ ${q.avoid?`<div class="avoid"><b>Careful:</b> ${esc(q.avoid)}</div>`:''}</div>`;
+}
+function bind(q){
+ document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{S.sel[b.dataset.k]=+b.dataset.i;question()});
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on('#nx',next);on('#bk',()=>{S.cur=null;render()});
+ on('#r1',()=>{S.t1=$('#t1').value;S.stage=1;question()});
+ on('#r2',()=>{S.t2=$('#t2').value;S.stage=2;question()});
+ on('#r3',()=>{S.t3=$('#t3').value;S.stage=1;S.ticks=q.pts.map(()=>false);question()});
+ document.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.self[b.dataset.s]=b.dataset.v;question()});
+ document.querySelectorAll('.pt input').forEach(c=>c.onchange=()=>{
+  S.ticks[+c.dataset.i]=c.checked;
+  const g=S.ticks.filter(Boolean).length;$('#sc3').textContent=g+'/'+q.marks;rec(3,q.id,g)});
+ document.querySelectorAll('.rad input').forEach(c=>c.onchange=()=>{S.openScore=+c.value;$('#sc3').textContent=S.openScore+'/3';rec(3,q.id,S.openScore)});
+}
+
+/* ───────────────────────── EXAMPLES / PRINCIPLES / PROGRESS ───────────────────────── */
+function byUnit(fn){
+ let h='',u='';TOPICS.forEach(t=>{if(t.u!==u){h+=`<div class="unit">${esc(t.u)}</div>`;u=t.u}h+=fn(t)});return h;
+}
+function examples(){
+ $('#app').innerHTML=`<div class="card"><h2>Worked examples</h2><p class="mute" style="margin:0">Each example shows the question, the key principle, the linked answer and the marking points. Read one, then try the same topic at Level 1.</p></div>`+
+ byUnit(t=>{const qs=QS.filter(q=>q.t===t.k);return `<details class="card"><summary>${esc(t.n)} <span class="pill">${qs.length}</span></summary>${qs.map(q=>workedHTML(q,q.open?'Open-ended':q.kind==='justify'?'State … justify':q.kind==='define'?'State what is meant':q.kind==='describe'?'Describe':'Explain')).join('')}</details>`});
+}
+function principles(){
+ $('#app').innerHTML=`<div class="card"><h2>Key principles by topic</h2><p class="mute" style="margin:0">The ideas you need to name and then chain together (cause → effect) to answer explain questions on each topic.</p></div>`+
+ byUnit(t=>`<details class="card"><summary>${esc(t.n)}</summary><ul class="pr">${t.pr.map(p=>`<li>${esc(p)}</li>`).join('')}</ul><button class="btn ghost" data-go="${t.k}">Practise this topic</button></details>`);
+ document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{S.topic=b.dataset.go;S.tab='practise';S.cur=null;render()});
+}
+function progress(){
+ const lvl=l=>QS.filter(q=>st(l,q.id)!==undefined).length;
+ $('#app').innerHTML=`<div class="card"><h2>My progress</h2>
+ <p>Questions attempted — Level 1: <b>${lvl(1)}</b>, Level 2: <b>${lvl(2)}</b>, Level 3: <b>${lvl(3)}</b> (of ${QS.length}).</p>
+ <p class="mute">A topic shows ✓ at a level when every question has been answered with full marks at least once.</p>
+ <button class="btn ghost" id="reset">Clear my progress</button></div>`+PIO.html()+
+ byUnit(t=>{const qs=QS.filter(q=>q.t===t.k);
+  const cell=l=>{const full=qs.filter(q=>st(l,q.id)===(l===1||l===2?2:q.marks)).length;return `<span class="pill ${full===qs.length?'done':''}">L${l} ${full===qs.length?'✓':full+'/'+qs.length}</span>`};
+  return `<div class="card tcard"><span>${esc(t.n)}</span><span>${cell(1)}${cell(2)}${cell(3)}</span></div>`});
+ PIO.wire();
+ $('#reset').onclick=()=>{if(confirm('Clear all saved progress in this browser?')){store={};save();render()}};
+}
+courseBar();
+setCourse((new URLSearchParams(location.search).get('course'))||(location.hash||'').slice(1)||(function(){try{return localStorage.getItem('explainTrainer.course')}catch(e){return null}})()||'higher');
+render();
+</script>
+</body>
+</html>
