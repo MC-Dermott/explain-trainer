@@ -1792,7 +1792,7 @@ function setCourse(k){
  ST[k]=ST[k]||{};F=ST[k];F.cards=F.cards||{};F.conf=F.conf||{};F.top=F.top||{};F.hyper=F.hyper||[];
  try{localStorage.setItem('explainTrainer.course',k)}catch(e){}
  $('#h1').textContent='Key Principle Flashcards — '+C.short;
- $('#sub').innerHTML=esc(C.name)+' · '+TC.length+' topic cards, '+CL.length+' principle cards, '+DEF.length+' definition cards, '+QS.length+' situations · <a class="lnk" href="index.html?course='+k+'">Explain Question Trainer →</a>';
+ $('#sub').innerHTML=esc(C.name)+' · '+TC.length+' topic cards, '+CL.length+' principle cards, '+DEF.length+' definition cards, '+QS.length+' situations · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/index.html?course='+k+'">Explain Question Trainer →</a>';
  document.title=C.name+' – Key Principle Flashcards';
  document.querySelectorAll('#courses button').forEach(b=>b.classList.toggle('on',b.dataset.c===k));
  S.topics=null;S.round=null;
