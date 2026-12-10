@@ -1,6 +1,6 @@
 /* Save / move progress: export the browser's saved progress to a file, import it on another device. Shared by both pages. */
 const PIO={
- keys:['higherExplainTrainer.v1','explainTrainer.flash.v1','explainTrainer.flash.limit','explainTrainer.course'],
+ keys:['higherExplainTrainer.v1','explainTrainer.flash.v1','explainTrainer.flash.limit','explainTrainer.open.v1','explainTrainer.mark.v1','explainTrainer.course'],
  html(){return '<div class="card"><h2>Save or move my progress</h2><p class="mute">Your progress is stored only in this browser on this device. Download a file to back it up, or to carry it to another device or browser, then load it there. It covers both the Explain Question Trainer and the flashcards, for every course. Loading a file replaces the progress already saved on that device.</p><div class="row"><button class="btn" id="pioExp">Download my progress</button><label class="btn ghost" style="cursor:pointer">Load a progress file<input type="file" id="pioImp" accept=".json,application/json" hidden></label></div><div id="pioMsg" class="mute" style="margin-top:8px"></div></div>'},
  say(t,bad){const m=document.getElementById('pioMsg');if(m){m.textContent=t;m.style.color=bad?'#b3261e':'#1b7f4b'}},
  wire(){

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open-ended Question Trainer</title>
+<style>
+/*__STYLE__*/
+.opt.sel{border-color:var(--acc);background:var(--accbg)}
+.plan li{margin:4px 0}
+.lvl{border-left:5px solid var(--line);padding:6px 10px;margin:8px 0;background:#fff;border-radius:6px}
+.lvl.l3{border-color:#1b7f4b}.lvl.l2{border-color:#d99a00}.lvl.l1{border-color:#b3261e}
+.lvl h4{margin:0 0 4px;font-size:.95rem}
+a.lnk{color:#cfe0ff}
+</style>
+</head>
+<body>
+<header><h1 id="h1">Open-ended Question Trainer</h1><p id="sub">3-mark questions marked on your level of understanding · plan, write, then judge your own answer</p>
+<div id="courses"></div><p style="margin-top:6px"><a class="lnk" href="https://mc-dermott.github.io/explain-trainer/index.html">← Explain Question Trainer</a> · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/flashcards.html">Key principle flashcards</a> · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/markit.html">Mark the answer</a></p></header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<footer>Questions labelled “SQA past paper” are real SQA questions; “Original question” ones were written for this trainer in the same style. Either way the ideas and sample answers are examples written for this trainer, not SQA marking instructions. Your progress is saved in this browser only.</footer>
+<script>
+/*__PROGIO__*/
+const COURSES={};
+/*__DATA__*/
+/*__EXTRA__*/
+const SK='explainTrainer.open.v1';
+let ST={};try{ST=JSON.parse(localStorage.getItem(SK))||{}}catch(e){}
+const persist=()=>{try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const OPEN_D=[['3','Good understanding: the physics is correct and relevant, and the ideas are linked logically so the question is fully answered.'],['2','Reasonable understanding: relevant physics is used, but there are gaps, minor errors or the link between ideas is not complete.'],['1','Limited understanding: some relevant physics is stated, but it is not applied to the question or has a significant error.'],['0','No relevant physics, or the answer does not address the question.']];
+const CHECK=['Everything I wrote was relevant physics (no padding, nothing wrong).','My ideas were linked in a sensible order with reasons (because, so, therefore).','I answered every part of the question (for example both stages, or both situations).','I used the correct key terms, not everyday words.','I explained why, not just what happens.'];
+let C,CKEY,OQ,S={tab:'practise',cur:null};
+function setCourse(k){
+ if(!COURSES[k])k='n5';C=COURSES[k];CKEY=k;
+ const T={};C.topics.forEach(t=>T[t.k]=t);
+ OQ=C.raw.map((r,i)=>({i,id:C.idp+i,topic:T[r[0]],src:r[1],ctx:r[2],q:r[3],links:r[5],ideas:r[6],avoid:r[7]||null,open:r[10]==='open'})).filter(q=>q.open&&((OPENX[k]||{})[q.i]));
+ ST[k]=ST[k]||{};try{localStorage.setItem('explainTrainer.course',k)}catch(e){}
+ S.cur=null;
+ document.querySelectorAll('#courses button').forEach(b=>b.classList.toggle('on',b.dataset.c===k));
+ $('#h1').textContent='Open-ended Question Trainer — '+C.short;
+}
+function courseBar(){
+ $('#courses').innerHTML=Object.keys(COURSES).map(k=>`<button data-c="${k}">${esc(COURSES[k].short)}</button>`).join('');
+ $('#courses').querySelectorAll('button').forEach(b=>b.onclick=()=>{setCourse(b.dataset.c);S.tab='practise';render()});
+}
+function nav(){$('#nav').innerHTML=[['practise','Practise'],['progress','My progress']].map(t=>`<button data-t="${t[0]}" class="${S.tab===t[0]?'on':''}">${t[1]}</button>`).join('');
+ $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.cur=null;render()})}
+const rec=(q,f,v)=>{const o=ST[CKEY][q.id]=ST[CKEY][q.id]||{};if(o[f]===undefined||v>o[f])o[f]=v;persist()};
+const best=q=>(ST[CKEY]||{})[q.id]||{};
+const tagOf=q=>/^Original/.test(q.src)?'<span class="tag own">Original question</span>':'<span class="tag sqa">SQA past paper</span>';
+function render(){nav();if(S.tab==='progress')return progress();S.cur?question():home();window.scrollTo(0,0)}
+function home(){
+ if(!OQ.length){$('#app').innerHTML=`<div class="card"><h2>No open-ended questions for ${esc(C.short)} yet</h2><p class="mute">Choose National 5 or Advanced Higher. Open-ended questions can be added to this course in <code>src/data_*.js</code>.</p></div>`;return}
+ $('#app').innerHTML=`<div class="card"><h2>How it works</h2>
+ <p>Open-ended questions are worth 3 marks but have no list of marking points. They are marked on how well your answer shows <b>understanding</b>, so the skill is planning a logical chain of ideas and linking them. Each question has three steps:</p>
+ <ol><li><b>Plan</b>: choose the ideas your answer needs (some on offer are wrong) and put them in the order you will write them.</li><li><b>Write</b>: write your answer in your own words, linking the ideas.</li><li><b>Judge</b>: compare with sample answers worth 3, 2 and 1 marks, tick a checklist, then give yourself a mark.</li></ol>
+ <div class="row"><button class="btn" id="go">Practise the next question</button></div></div>`+
+ OQ.map(q=>{const b=best(q);return `<div class="card tcard"><span><b>${esc(q.topic.n)}</b> ${tagOf(q)} ${/^Original/.test(q.src)?'':esc(q.src)}<br><span class="mute">${esc(q.q)}</span></span><span>${b.mark===undefined?'<span class="pill">New</span>':`<span class="pill ${b.mark===3?'done':''}">Best ${b.mark}/3</span>`} <button class="btn ghost" data-q="${q.i}">Try</button></span></div>`}).join('');
+ $('#go').onclick=()=>start([...OQ].sort((a,b)=>(best(a).mark??-1)-(best(b).mark??-1)||Math.random()-.5)[0]);
+ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>start(OQ.find(q=>q.i===+b.dataset.q)));
+}
+function start(q){
+ const x=OPENX[CKEY][q.i];
+ const cards=shuffle(q.ideas.map((t,i)=>({t,ok:true,i})).concat(x.d.map(t=>({t,ok:false,i:-1}))));
+ S.cur=q;S.st={stage:0,cards,plan:[],checked:false,text:'',checks:[],mark:undefined};render();
+}
+function head(q){return `<div class="card"><span class="marks">3 marks</span><div class="src">${esc(q.topic.u)} · ${esc(q.topic.n)} · ${tagOf(q)}</div>
+ ${q.ctx?`<div class="ctx">${esc(q.ctx)}</div>`:''}<div class="qtext">${esc(q.q)}</div>
+ ${/^Original/.test(q.src)?'':'<div class="tip" style="background:#fff8d6"><b>Real SQA question.</b> SQA does not publish marking instructions for open-ended questions, so the ideas and sample answers here were written for this trainer.</div>'}
+ <div class="tip"><b>How to answer an open-ended question (3 marks):</b> there is no fixed list of points. You are marked on how well you show understanding, from 0 to 3. Identify the physics that is relevant, then link the ideas in a logical order so that they answer the whole question.</div></div>`}
+function question(){
+ const q=S.cur,s=S.st;let h=head(q);
+ // Step 1: plan
+ h+=`<div class="step"><h3><span class="badge">Step 1</span> Plan your answer</h3>
+ <p class="mute" style="margin:0 0 6px">Tap the ideas your answer needs, in the order you would write them. Some ideas on offer are wrong or irrelevant. A full-marks answer usually joins 3 or 4 ideas.</p>
+ <ol class="chain plan">${s.plan.map((c,k)=>`<li>${k+1}. ${esc(c.t)}${s.checked?` <b>${c.ok?'✔ needed':'✖ not correct or not needed'}</b>`:` <button class="btn ghost" data-rm="${k}" style="padding:2px 8px">remove</button>`}</li>`).join('')||'<li class="ph">Your plan is empty</li>'}</ol>`;
+ if(!s.checked){
+  h+=s.cards.filter(c=>!s.plan.includes(c)).map(c=>`<button class="opt" data-add="${s.cards.indexOf(c)}">${esc(c.t)}</button>`).join('');
+  h+=`<p><button class="btn" id="chk" ${s.plan.length?'':'disabled'}>Check my plan</button></p>`;
+ }else{
+  const got=s.plan.filter(c=>c.ok).length,bad=s.plan.length-got,miss=q.ideas.length-got;
+  const inOrder=s.plan.filter(c=>c.ok).every((c,k,a)=>k===0||a[k-1].i<c.i);
+  h+=`<div class="fb ${bad===0&&miss===0?'ok':'no'}">${got} of ${q.ideas.length} needed ideas chosen${bad?`, ${bad} wrong or unnecessary`:''}${miss?`, ${miss} missed`:''}. ${bad===0&&miss===0?(inOrder?'The order also follows the chain of reasoning.':'All the right ideas: check the model order below.'):''}</div>
+  <div class="reveal"><b>A sensible order of ideas:</b><ol class="pr">${q.ideas.map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>`;
+ }
+ h+='</div>';
+ // Step 2: write
+ if(s.checked){
+  h+=`<div class="step"><h3><span class="badge b2">Step 2</span> Write your answer</h3><p class="mute" style="margin:0 0 6px">Write it in full sentences, joining the ideas with words like <b>because</b>, <b>so</b> and <b>therefore</b>. Answer every part of the question.</p>
+  <textarea id="tx" style="min-height:170px" placeholder="Write your answer…" ${s.stage>=1?'disabled':''}>${esc(s.text)}</textarea>`;
+  if(s.stage===0)h+=`<p><button class="btn" id="show">Show the sample answers</button></p><div id="warn" class="mute"></div>`;
+  h+='</div>';
+ }
+ // Step 3: judge
+ if(s.stage>=1){
+  const x=OPENX[CKEY][q.i];
+  h+=`<div class="step"><h3><span class="badge b2">Step 3</span> Compare and judge your answer</h3>
+  <div class="reveal"><b>Your answer</b><br>${esc(s.text).replace(/\n/g,'<br>')}</div>
+  <div class="lvl l3"><h4>Sample answer worth 3 marks</h4>${esc(q.links[0])}<p class="mute" style="margin:4px 0 0">Every idea is relevant, joined in a logical order, and the whole question is answered.</p></div>
+  <div class="lvl l2"><h4>Sample answer worth 2 marks</h4>${esc(x.l2)}<p class="mute" style="margin:4px 0 0"><b>What is missing:</b> ${esc(x.w2)}</p></div>
+  <div class="lvl l1"><h4>Sample answer worth 1 mark</h4>${esc(x.l1)}<p class="mute" style="margin:4px 0 0"><b>What is missing:</b> ${esc(x.w1)}</p></div>
+  <details><summary>Ideas that could earn marks</summary><ul class="pr">${q.ideas.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>
+  ${q.avoid?`<div class="avoid"><b>Careful:</b> ${esc(q.avoid)}</div>`:''}
+  <h3 style="margin:12px 0 4px">Tick what is true of your answer</h3>
+  ${CHECK.map((t,i)=>`<label class="pt"><input type="checkbox" data-ck="${i}" ${s.checks[i]?'checked':''}><span>${esc(t)}</span></label>`).join('')}
+  <h3 style="margin:12px 0 4px">Now give yourself a mark</h3><p class="mute" id="sug" style="margin:0 0 4px"></p>
+  ${OPEN_D.map(d=>`<label class="rad"><input type="radio" name="mk" value="${d[0]}" ${s.mark===+d[0]?'checked':''}><span><b>${d[0]}</b> — ${esc(d[1])}</span></label>`).join('')}
+  <div class="score" id="sc">${s.mark===undefined?'Choose a mark':s.mark+'/3'}</div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="nx">Next question</button><button class="btn ghost" id="bk">Back to questions</button></div></div>`;
+ }
+ $('#app').innerHTML=h;
+ document.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{s.plan.push(s.cards[+b.dataset.add]);question()});
+ document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{s.plan.splice(+b.dataset.rm,1);question()});
+ const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
+ on('#chk',()=>{s.checked=true;const got=s.plan.filter(c=>c.ok).length,bad=s.plan.length-got;rec(q,'plan',Math.max(0,got-bad));question()});
+ on('#show',()=>{const v=$('#tx').value.trim();if(v.length<20){$('#warn').textContent='Write your answer first (at least a sentence or two). Writing it before you look is what makes it stick.';return}s.text=v;s.stage=1;question()});
+ on('#bk',()=>{S.cur=null;render()});
+ on('#nx',()=>{const l=[...OQ].filter(z=>z!==q).sort((a,b)=>(best(a).mark??-1)-(best(b).mark??-1)||Math.random()-.5);start(l[0]||q)});
+ const sug=()=>{const n=s.checks.filter(Boolean).length;const m=n>=5?3:n>=3?2:n>=1?1:0;const e=$('#sug');if(e)e.textContent=`Your ticks suggest about ${m} mark${m===1?'':'s'}. Compare your answer with the samples above and decide; be honest, a generous mark helps nobody.`};
+ document.querySelectorAll('[data-ck]').forEach(c=>c.onchange=()=>{s.checks[+c.dataset.ck]=c.checked;sug()});sug();
+ document.querySelectorAll('input[name=mk]').forEach(c=>c.onchange=()=>{s.mark=+c.value;$('#sc').textContent=s.mark+'/3';rec(q,'mark',s.mark)});
+}
+function progress(){
+ $('#app').innerHTML=`<div class="card"><h2>My progress — ${esc(C.short)}</h2>${OQ.length?OQ.map(q=>{const b=best(q);return `<p><b>${esc(q.topic.n)}</b>: ${b.mark===undefined?'not marked yet':'best self-mark '+b.mark+'/3'}${b.plan!==undefined?' · best plan score '+b.plan+'/'+q.ideas.length:''}</p>`}).join(''):'<p class="mute">No open-ended questions for this course yet.</p>'}
+ <button class="btn ghost" id="reset">Clear my progress</button></div>`+PIO.html();PIO.wire();
+ $('#reset').onclick=()=>{if(confirm('Clear all saved open-ended progress in this browser?')){ST={};persist();setCourse(CKEY);render()}};
+}
+courseBar();
+setCourse((new URLSearchParams(location.search).get('course'))||(function(){try{return localStorage.getItem('explainTrainer.course')}catch(e){return null}})()||'n5');
+render();
+</script>
+</body>
+</html>
