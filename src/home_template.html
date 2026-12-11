@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Physics Question Trainers</title>
+<style>
+/*__STYLE__*/
+.hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:6px 0 10px}
+a.tile{display:block;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:18px 18px 16px;transition:border-color .12s,transform .12s}
+a.tile:hover,a.tile:focus-visible{border-color:var(--acc);transform:translateY(-2px);outline:none}
+a.tile .ic{font-size:1.9rem;line-height:1}
+a.tile h2{margin:8px 0 4px;font-size:1.15rem}
+a.tile p{margin:0 0 10px;color:var(--mute);font-size:.93rem}
+a.tile .go{color:var(--acc);font-weight:700;font-size:.93rem}
+a.tile .mk{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:1px 9px;background:var(--accbg);color:var(--acc);margin-bottom:6px}
+.intro{margin:0 0 14px}
+</style>
+</head>
+<body>
+<header><h1>Physics Question Trainers</h1><p id="sub">Practise the written questions: choose the type of question you want to train</p><div id="courses"></div></header>
+<main>
+<p class="intro mute">Pick your course above, then choose what to practise. Your progress is saved in this browser, and each trainer has a My progress page.</p>
+<div class="hub" id="hub"></div>
+<div class="card"><b>Which should I use?</b>
+<ul class="pr"><li><b>Explain questions</b> have a clear set of marking points (1 mark per point). Start here.</li>
+<li><b>Open-ended questions</b> are the 3-mark “comment” or “explain in detail” questions marked on how well you link ideas, with no list of points.</li>
+<li><b>Key principle flashcards</b> help you learn the ideas and key terms that both types of answer are built from.</li>
+<li><b>Mark the answer</b> lets you be the examiner, which is the best way to see what a mark is worth.</li></ul></div>
+</main>
+<footer>Questions labelled “SQA past paper” are real SQA questions; “Original question” ones were written for this trainer in the same style.</footer>
+<script>
+const COURSES=/*__COURSES__*/;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TILES=[
+ ['explain.html','✍️','Explain questions','Explain and justify questions, with marking points to tick off as you go.','Explain Question Trainer'],
+ ['openended.html','💬','Open-ended questions','3-mark “comment” questions: plan your ideas, write your answer, then judge it against sample answers worth 3, 2 and 1 marks.','Open-ended Question Trainer'],
+ ['markit.html','🧑‍🏫','Mark the answer','Be the examiner: decide which marks a pupil’s answer has earned, then see how your marking compares.','Mark the Answer'],
+ ['flashcards.html','🗂️','Key principle flashcards','Flip through the key ideas, definitions and situations that answers are built from, and match them up.','Flashcards and matching']
+];
+let CK;
+function setCourse(k){
+ if(!COURSES[k])k=Object.keys(COURSES)[0];CK=k;
+ try{localStorage.setItem('explainTrainer.course',k)}catch(e){}
+ $('#courses').innerHTML=Object.keys(COURSES).map(c=>`<button data-c="${c}" class="${c===k?'on':''}">${esc(COURSES[c].short)}</button>`).join('');
+ $('#courses').querySelectorAll('button').forEach(b=>b.onclick=()=>setCourse(b.dataset.c));
+ $('#sub').textContent=COURSES[k].name+' · choose the type of question you want to train';
+ $('#hub').innerHTML=TILES.map(t=>`<a class="tile" href="${t[0]}?course=${k}"><div class="ic" aria-hidden="true">${t[1]}</div><h2>${esc(t[2])}</h2><p>${esc(t[3])}</p><span class="go">Open →</span></a>`).join('');
+}
+setCourse((new URLSearchParams(location.search).get('course'))||(function(){try{return localStorage.getItem('explainTrainer.course')}catch(e){return null}})()||'n5');
+</script>
+</body>
+</html>

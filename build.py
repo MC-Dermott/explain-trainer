@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Build the single-file trainer: inlines src/data_*.js into src/template.html -> index.html.
+"""Build the trainer pages. index.html is the home page (choose a question type); the Explain trainer is explain.html.
+Inlines src/data_*.js into src/template.html -> explain.html.
 Edit the questions in src/data_<course>.js (higher, n5, ah), then run:  python3 build.py
 A new course = a new src/data_<key>.js that sets COURSES.<key>={name,short,idp,topics,alt,raw}.
 Course order on the page follows ORDER below."""
@@ -14,8 +15,8 @@ for k in ORDER:
 pio=open(os.path.join(here,'src','progress_io.js'),encoding='utf-8').read()
 t=t.replace('/*__PROGIO__*/',pio).replace('/*__DATA__*/','\n'.join(parts))
 data='\n'.join(parts)
-open(os.path.join(here,'index.html'),'w',encoding='utf-8').write(t)
-print('built index.html (%d KB) from %d course file(s)'%(len(t)//1024,len(parts)))
+open(os.path.join(here,'explain.html'),'w',encoding='utf-8').write(t)
+print('built explain.html (%d KB) from %d course file(s)'%(len(t)//1024,len(parts)))
 # flashcards page: same data and the same stylesheet
 style=re.search(r'<style>(.*?)</style>',t,re.S).group(1)
 f=open(os.path.join(here,'src','flash_template.html'),encoding='utf-8').read()
@@ -28,6 +29,16 @@ o=open(os.path.join(here,'src','open_template.html'),encoding='utf-8').read()
 o=o.replace('/*__PROGIO__*/',pio).replace('/*__STYLE__*/',style).replace('/*__DATA__*/',data).replace('/*__EXTRA__*/',ex)
 open(os.path.join(here,'openended.html'),'w',encoding='utf-8').write(o)
 print('built openended.html (%d KB)'%(len(o)//1024))
+# home page (index.html): picks the question type; course list comes from the data files
+import json
+courses={}
+for k in ORDER:
+    m=re.search(r"COURSES\.%s=\{name:'([^']*)',short:'([^']*)'"%k,'\n'.join(parts))
+    if m: courses[k]={'name':m.group(1),'short':m.group(2)}
+h=open(os.path.join(here,'src','home_template.html'),encoding='utf-8').read()
+h=h.replace('/*__STYLE__*/',style).replace('/*__COURSES__*/',json.dumps(courses,ensure_ascii=False))
+open(os.path.join(here,'index.html'),'w',encoding='utf-8').write(h)
+print('built index.html home page (%d KB), courses: %s'%(len(h)//1024,', '.join(courses)))
 # mark-the-answer page
 m=open(os.path.join(here,'src','markit_template.html'),encoding='utf-8').read()
 m=m.replace('/*__PROGIO__*/',pio).replace('/*__STYLE__*/',style).replace('/*__DATA__*/',data)
