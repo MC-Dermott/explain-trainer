@@ -1,50 +1,21 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mark the Answer</title>
-<style>
-/*__STYLE__*/
-.seg{display:block;padding:5px 8px;margin:4px 0;border-radius:6px;border-left:5px solid transparent}
-.seg.good{background:#e7f6ec;border-color:#1b7f4b}.seg.bad{background:#fdeaea;border-color:#b3261e}
-.mkrow{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin:5px 0;background:#fff}
-.mkrow.ok{border-color:#1b7f4b;background:#f1fbf5}.mkrow.no{border-color:#b3261e;background:#fff4f4}
-a.lnk{color:#cfe0ff}
-</style>
-</head>
-<body>
-<header><h1 id="h1">Mark the Answer</h1><p id="sub">Be the examiner: decide which marks a pupil’s answer has earned, then see how your marking compares</p>
-<div id="courses"></div><p style="margin-top:6px"><a class="lnk" href="https://mc-dermott.github.io/explain-trainer/index.html">⌂ All trainers</a> · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/explain.html">Explain Question Trainer</a> · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/flashcards.html">Flashcards</a> · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/openended.html">Open-ended trainer</a></p></header>
-<nav id="nav"></nav>
-<main id="app"></main>
-<footer>The questions and marking points are the same as in the Explain Question Trainer (“SQA past paper” ones are condensed from SQA marking instructions). The pupil answers are made up for this activity from those marking points and from common mistakes; they are not real pupils’ work. Your progress is saved in this browser only.</footer>
-<script>
-/*__PROGIO__*/
-const COURSES={};
-/*__DATA__*/
+/* "Mark an answer" tab for the Explain trainer: be the examiner and tick the marks a made-up pupil answer earns.
+   Self-contained (own helpers and storage key); the host page calls MKE.show(course, courseKey) to draw it into #app. */
+const MKE=(function(){
 const SK='explainTrainer.mark.v1';
 let ST={};try{ST=JSON.parse(localStorage.getItem(SK))||{}}catch(e){}
 const persist=()=>{try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let C,CKEY,QS,TOP,A=null,F={src:'all',topic:'all'},S={tab:'mark'};
-function setCourse(k){
- if(!COURSES[k])k='higher';C=COURSES[k];CKEY=k;TOP={};C.topics.forEach(t=>TOP[t.k]=t);
+let C,CKEY,QS,TOP,A=null,F={src:'all',topic:'all'},INIT=null;
+function init(c,k){
+ if(INIT===k)return;INIT=k;C=c;CKEY=k;TOP={};C.topics.forEach(t=>TOP[t.k]=t);
  QS=C.raw.map((r,i)=>({i,id:C.idp+i,t:r[0],src:r[1],ctx:r[2],q:r[3],links:r[5],pts:r[6],avoid:r[7]||null,gate:!!r[8],orig:/^Original/.test(r[1]),open:r[10]==='open'}))
   .filter(q=>!q.open&&q.pts.length>=2&&q.links.length>1);
  ST[k]=ST[k]||{n:0,exact:0,judged:0,right:0,over:0,under:0,seen:{}};
- A=null;F.topic='all';try{localStorage.setItem('explainTrainer.course',k)}catch(e){}
- document.querySelectorAll('#courses button').forEach(b=>b.classList.toggle('on',b.dataset.c===k));
- $('#h1').textContent='Mark the Answer — '+C.short;
+ A=null;F.topic='all';
 }
-function courseBar(){
- $('#courses').innerHTML=Object.keys(COURSES).map(k=>`<button data-c="${k}">${esc(COURSES[k].short)}</button>`).join('');
- $('#courses').querySelectorAll('button').forEach(b=>b.onclick=()=>{setCourse(b.dataset.c);S.tab='mark';render()});
-}
-function nav(){$('#nav').innerHTML=[['mark','Mark an answer'],['stats','My marking']].map(t=>`<button data-t="${t[0]}" class="${S.tab===t[0]?'on':''}">${t[1]}</button>`).join('');
- $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;render()})}
+const app={set html(v){$('#app').innerHTML=v+statsHTML();wireStats()}};
 const tagOf=q=>q.orig?'<span class="tag own">Original question</span>':'<span class="tag sqa">SQA past paper</span>';
 function pool(){return QS.filter(q=>(F.src==='all'||(F.src==='sqa'?!q.orig:q.orig))&&(F.topic==='all'||q.t===F.topic))}
 function pick(){
@@ -67,11 +38,10 @@ function build(q){
  const earned=gateFail?[]:inc;
  return {q,segs,inc,earned,gateFail,ticks:{},done:false};
 }
-function render(){nav();S.tab==='stats'?stats():mark();window.scrollTo(0,0)}
 function mark(){
  if(!A){
   const topics=C.topics.filter(t=>QS.some(q=>q.t===t.k));
-  $('#app').innerHTML=`<div class="card"><h2>Mark a pupil’s answer</h2>
+  app.html=`<div class="card"><h2>Mark a pupil’s answer</h2>
   <p>You will see a question, its marking points and a pupil’s answer. <b>Tick the marks you would award</b>, but only for points the answer clearly makes. Some answers include a mistaken statement that earns nothing, and in some questions a wrong first point means no marks at all. Then see how your marking compares.</p>
   <div class="row"><label>Topic <select id="ft"><option value="all">All topics</option>${topics.map(t=>`<option value="${t.k}" ${F.topic===t.k?'selected':''}>${esc(t.n)}</option>`).join('')}</select></label>
   <label>Questions <select id="fs"><option value="all">All questions</option><option value="sqa" ${F.src==='sqa'?'selected':''}>SQA past papers only</option><option value="own" ${F.src==='own'?'selected':''}>Original questions only</option></select></label></div>
@@ -93,7 +63,7 @@ function mark(){
   if(A.done){cls+=(t===should)?' ok':' no';
    note=t===should?'':` <b>${should?'The answer does make this point, so it earns the mark.':(A.gateFail&&inAns?'The first point is missing, so no further marks can be given.':'The answer does not make this point.')}</b>`}
   h+=`<label class="${cls}"><input type="checkbox" data-i="${i}" ${t?'checked':''} ${A.done?'disabled':''}><span>${esc(p)}${note}</span></label>`});
- if(!A.done)h+=`<p><button class="btn" id="sub">Submit my marking</button></p>`;
+ if(!A.done)h+=`<p><button class="btn" id="mksub">Submit my marking</button></p>`;
  else{
   const got=Object.keys(A.ticks).filter(i=>A.ticks[i]).length,exp=A.earned.length;
   const right=q.pts.filter((_,i)=>!!A.ticks[i]===A.earned.includes(i)).length;
@@ -103,26 +73,23 @@ function mark(){
   ${q.avoid?`<div class="avoid"><b>Careful:</b> ${esc(q.avoid)}</div>`:''}
   <div class="row"><button class="btn" id="nx">Mark another answer</button><button class="btn ghost" id="bk">Change topic</button></div>`}
  h+='</div>';
- $('#app').innerHTML=h;
+ app.html=h;
  document.querySelectorAll('[data-i]').forEach(c=>c.onchange=()=>{A.ticks[+c.dataset.i]=c.checked});
  const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
- on('#sub',()=>{A.done=true;const s=ST[CKEY];const got=Object.keys(A.ticks).filter(i=>A.ticks[i]).length,exp=A.earned.length;
+ on('#mksub',()=>{A.done=true;const s=ST[CKEY];const got=Object.keys(A.ticks).filter(i=>A.ticks[i]).length,exp=A.earned.length;
   s.n++;if(got===exp&&q.pts.every((_,i)=>!!A.ticks[i]===A.earned.includes(i)))s.exact++;s.judged+=n;s.right+=q.pts.filter((_,i)=>!!A.ticks[i]===A.earned.includes(i)).length;
   if(got>exp)s.over++;else if(got<exp)s.under++;s.seen[q.id]=Date.now();persist();mark()});
  on('#nx',()=>{const q2=pick();A=build(q2);mark();window.scrollTo(0,0)});
  on('#bk',()=>{A=null;mark()});
 }
-function stats(){
- const s=ST[CKEY],acc=s.judged?Math.round(100*s.right/s.judged):0;
- $('#app').innerHTML=`<div class="card"><h2>My marking — ${esc(C.short)}</h2>
- ${s.n?`<p>Answers marked: <b>${s.n}</b>. Marked exactly right: <b>${s.exact}</b>. Individual points judged correctly: <b>${acc}%</b>.</p>
- <p>${s.over>s.under?'You tend to be <b>too generous</b>: you award marks for points the answer does not clearly make. Check every point against the wording of the answer.':s.under>s.over?'You tend to be <b>too harsh</b>: look again for points that are made in different words.':'Your marking is balanced: no tendency to be too generous or too harsh.'}</p>`:'<p class="mute">Mark an answer to see how your marking compares.</p>'}
- <button class="btn ghost" id="reset">Clear my progress</button></div>`+PIO.html();PIO.wire();
- $('#reset').onclick=()=>{if(confirm('Clear all saved marking progress in this browser?')){ST={};persist();setCourse(CKEY);render()}};
+
+function statsHTML(){
+ const s=ST[CKEY];if(!s||!s.n)return '';const acc=s.judged?Math.round(100*s.right/s.judged):0;
+ return `<div class="card"><h2>My marking — ${esc(C.short)}</h2>
+ <p>Answers marked: <b>${s.n}</b>. Marked exactly right: <b>${s.exact}</b>. Individual points judged correctly: <b>${acc}%</b>.</p>
+ <p>${s.over>s.under?'You tend to be <b>too generous</b>: you award marks for points the answer does not clearly make. Check every point against the wording of the answer.':s.under>s.over?'You tend to be <b>too harsh</b>: look again for points that are made in different words.':'Your marking is balanced: no tendency to be too generous or too harsh.'}</p>
+ <button class="btn ghost" id="mkreset">Clear my marking progress</button></div>`;
 }
-courseBar();
-setCourse((new URLSearchParams(location.search).get('course'))||(function(){try{return localStorage.getItem('explainTrainer.course')}catch(e){return null}})()||'higher');
-render();
-</script>
-</body>
-</html>
+function wireStats(){const r=$('#mkreset');if(r)r.onclick=()=>{if(confirm('Clear the saved marking progress for all courses in this browser?')){ST={};persist();INIT=null;A=null;init(C,CKEY);mark()}}}
+return {show(c,k){init(c,k);mark()}};
+})();

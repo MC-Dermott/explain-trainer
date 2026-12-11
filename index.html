@@ -66,6 +66,10 @@ ul.pr{margin:6px 0;padding-left:20px}ul.pr li{margin:6px 0}
 .pill.done{background:var(--okbg);color:var(--ok)}
 details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 .unit{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 0 6px}
+.seg{display:block;padding:5px 8px;margin:4px 0;border-radius:6px;border-left:5px solid transparent}
+.seg.good{background:#e7f6ec;border-color:#1b7f4b}.seg.bad{background:#fdeaea;border-color:#b3261e}
+.mkrow{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin:5px 0;background:#fff}
+.mkrow.ok{border-color:#1b7f4b;background:#f1fbf5}.mkrow.no{border-color:#b3261e;background:#fff4f4}
 footer{text-align:center;color:var(--mute);font-size:.82rem;padding:20px}
 
 .hub{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin:6px 0 10px}
@@ -87,8 +91,9 @@ a.tile .mk{display:inline-block;font-size:.75rem;font-weight:700;border-radius:9
 <div class="card"><b>Which should I use?</b>
 <ul class="pr"><li><b>Explain questions</b> have a clear set of marking points (1 mark per point). Start here.</li>
 <li><b>Open-ended questions</b> are the 3-mark “comment” or “explain in detail” questions marked on how well you link ideas, with no list of points.</li>
+<li>Both trainers have a <b>Mark an answer</b> tab: be the examiner and decide what a pupil’s answer is worth, which is the best way to see what a mark needs.</li>
 <li><b>Key principle flashcards</b> help you learn the ideas and key terms that both types of answer are built from.</li>
-<li><b>Mark the answer</b> lets you be the examiner, which is the best way to see what a mark is worth.</li></ul></div>
+</ul></div>
 </main>
 <footer>Questions labelled “SQA past paper” are real SQA questions; “Original question” ones were written for this trainer in the same style.</footer>
 <script>
@@ -96,9 +101,8 @@ const COURSES={"n5": {"name": "National 5 Physics", "short": "National 5"}, "hig
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TILES=[
- ['explain.html','✍️','Explain questions','Explain and justify questions, with marking points to tick off as you go.','Explain Question Trainer'],
- ['openended.html','💬','Open-ended questions','3-mark “comment” questions: plan your ideas, write your answer, then judge it against sample answers worth 3, 2 and 1 marks.','Open-ended Question Trainer'],
- ['markit.html','🧑‍🏫','Mark the answer','Be the examiner: decide which marks a pupil’s answer has earned, then see how your marking compares.','Mark the Answer'],
+ ['explain.html','✍️','Explain questions','Explain and justify questions, with marking points to tick off as you go. Includes a Mark an answer tab where you act as the examiner.','Explain Question Trainer'],
+ ['openended.html','💬','Open-ended questions','3-mark “comment” questions: plan your ideas, write your answer, then judge it against sample answers worth 3, 2 and 1 marks. Includes a Mark an answer tab where you decide the mark.','Open-ended Question Trainer'],
  ['flashcards.html','🗂️','Key principle flashcards','Flip through the key ideas, definitions and situations that answers are built from, and match them up.','Flashcards and matching']
 ];
 let CK;

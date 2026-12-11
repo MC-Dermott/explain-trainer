@@ -65,11 +65,15 @@ ul.pr{margin:6px 0;padding-left:20px}ul.pr li{margin:6px 0}
 .pill.done{background:var(--okbg);color:var(--ok)}
 details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 .unit{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 0 6px}
+.seg{display:block;padding:5px 8px;margin:4px 0;border-radius:6px;border-left:5px solid transparent}
+.seg.good{background:#e7f6ec;border-color:#1b7f4b}.seg.bad{background:#fdeaea;border-color:#b3261e}
+.mkrow{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin:5px 0;background:#fff}
+.mkrow.ok{border-color:#1b7f4b;background:#f1fbf5}.mkrow.no{border-color:#b3261e;background:#fff4f4}
 footer{text-align:center;color:var(--mute);font-size:.82rem;padding:20px}
 </style>
 </head>
 <body>
-<header><h1 id="h1">Explain Question Trainer</h1><p id="sub"></p><div id="courses"></div><p style="margin:10px 0 0"><a class="lk2" id="homelink" href="https://mc-dermott.github.io/explain-trainer/index.html" style="color:#cfe0ff">⌂ All trainers</a> · <a id="flashlink" href="https://mc-dermott.github.io/explain-trainer/flashcards.html" style="color:#cfe0ff">Key principle flashcards &amp; matching →</a> · <a class="lk2" id="openlink" href="https://mc-dermott.github.io/explain-trainer/openended.html" style="color:#cfe0ff">Open-ended question trainer →</a> · <a class="lk2" id="marklink" href="https://mc-dermott.github.io/explain-trainer/markit.html" style="color:#cfe0ff">Mark the answer →</a></p></header>
+<header><h1 id="h1">Explain Question Trainer</h1><p id="sub"></p><div id="courses"></div><p style="margin:10px 0 0"><a class="lk2" id="homelink" href="https://mc-dermott.github.io/explain-trainer/index.html" style="color:#cfe0ff">⌂ All trainers</a> · <a id="flashlink" href="https://mc-dermott.github.io/explain-trainer/flashcards.html" style="color:#cfe0ff">Key principle flashcards &amp; matching →</a> · <a class="lk2" id="openlink" href="https://mc-dermott.github.io/explain-trainer/openended.html" style="color:#cfe0ff">Open-ended question trainer →</a></p></header>
 <nav id="nav"></nav>
 <main id="app"></main>
 <footer>Questions tagged “SQA past paper” and their marking points are condensed from SQA past papers and marking instructions; those tagged “Original question” were written to fill gaps and follow the same style. Your progress is saved in this browser only.</footer>
@@ -79,6 +83,7 @@ footer{text-align:center;color:var(--mute);font-size:.82rem;padding:20px}
 /*__PROGIO__*/
 const COURSES={};
 /*__DATA__*/
+/*__MARKX__*/
 
 const TIPS={
  explain:'<b>How to answer an “explain” question:</b> 1) identify the principle you need; 2) link it to the situation in the question, cause → effect, in steps; 3) one point per mark; 4) use the key physics terms.',
@@ -106,7 +111,7 @@ function setCourse(k){
  const sub=document.getElementById('sub');if(sub)sub.textContent=C.name+' · explain'+(QS.some(q=>q.open)?', justify and open-ended':' and justify')+' questions · build your answer from the key principle';
  document.querySelectorAll('#courses button').forEach(b=>b.classList.toggle('on',b.dataset.c===k));
  document.title=C.name+' – Explain Question Trainer';
- const hl=document.getElementById('homelink');if(hl)hl.href='https://mc-dermott.github.io/explain-trainer/index.html?course='+k;const fl=document.getElementById('flashlink');if(fl)fl.href='https://mc-dermott.github.io/explain-trainer/flashcards.html?course='+k;const ol=document.getElementById('openlink');if(ol)ol.href='https://mc-dermott.github.io/explain-trainer/openended.html?course='+k;const ml=document.getElementById('marklink');if(ml)ml.href='https://mc-dermott.github.io/explain-trainer/markit.html?course='+k;
+ const hl=document.getElementById('homelink');if(hl)hl.href='https://mc-dermott.github.io/explain-trainer/index.html?course='+k;const fl=document.getElementById('flashlink');if(fl)fl.href='https://mc-dermott.github.io/explain-trainer/flashcards.html?course='+k;const ol=document.getElementById('openlink');if(ol)ol.href='https://mc-dermott.github.io/explain-trainer/openended.html?course='+k;
 }
 const KEY='higherExplainTrainer.v1';
 let store={};try{store=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
@@ -133,7 +138,7 @@ function linkOptions(q){return shuffle(q.links.map((text,i)=>({text,ok:i===0})))
 
 /* ───────────────────────── NAV ───────────────────────── */
 function nav(){
- const tabs=[['practise','Practise'],['examples','Worked examples'],['principles','Key principles'],['progress','My progress']];
+ const tabs=[['practise','Practise'],['examples','Worked examples'],['principles','Key principles'],['mark','Mark an answer'],['progress','My progress']];
  $('#nav').innerHTML=tabs.map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${l}</button>`).join('');
  $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.cur=null;render()});
 }
@@ -141,7 +146,7 @@ function courseBar(){
  $('#courses').innerHTML=Object.keys(COURSES).map(k=>`<button data-c="${k}">${esc(COURSES[k].short)}</button>`).join('');
  $('#courses').querySelectorAll('button').forEach(b=>b.onclick=()=>{setCourse(b.dataset.c);S.topic='all';S.cur=null;S.tab='practise';render()});
 }
-function render(){nav();({practise,examples,principles,progress})[S.tab]();window.scrollTo(0,0)}
+function render(){nav();({practise,examples,principles,mark:()=>MKE.show(C,CKEY),progress})[S.tab]();window.scrollTo(0,0)}
 
 /* ───────────────────────── PRACTISE ───────────────────────── */
 const LV=[
@@ -363,6 +368,7 @@ function progress(){
 }
 courseBar();
 setCourse((new URLSearchParams(location.search).get('course'))||(location.hash||'').slice(1)||(function(){try{return localStorage.getItem('explainTrainer.course')}catch(e){return null}})()||'higher');
+{const t=new URLSearchParams(location.search).get('tab');if(t==='mark')S.tab='mark'}
 render();
 </script>
 </body>

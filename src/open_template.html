@@ -16,7 +16,7 @@ a.lnk{color:#cfe0ff}
 </head>
 <body>
 <header><h1 id="h1">Open-ended Question Trainer</h1><p id="sub">3-mark questions marked on your level of understanding · plan, write, then judge your own answer</p>
-<div id="courses"></div><p style="margin-top:6px"><a class="lnk" href="https://mc-dermott.github.io/explain-trainer/index.html">⌂ All trainers</a> · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/explain.html">Explain Question Trainer</a> · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/flashcards.html">Key principle flashcards</a> · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/markit.html">Mark the answer</a></p></header>
+<div id="courses"></div><p style="margin-top:6px"><a class="lnk" href="https://mc-dermott.github.io/explain-trainer/index.html">⌂ All trainers</a> · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/explain.html">Explain Question Trainer</a> · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/flashcards.html">Key principle flashcards</a></p></header>
 <nav id="nav"></nav>
 <main id="app"></main>
 <footer>Questions labelled “SQA past paper” are real SQA questions; “Original question” ones were written for this trainer in the same style. Either way the ideas and sample answers are examples written for this trainer, not SQA marking instructions. Your progress is saved in this browser only.</footer>
@@ -25,6 +25,7 @@ a.lnk{color:#cfe0ff}
 const COURSES={};
 /*__DATA__*/
 /*__EXTRA__*/
+/*__MARKO__*/
 const SK='explainTrainer.open.v1';
 let ST={};try{ST=JSON.parse(localStorage.getItem(SK))||{}}catch(e){}
 const persist=()=>{try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}};
@@ -47,12 +48,12 @@ function courseBar(){
  $('#courses').innerHTML=Object.keys(COURSES).map(k=>`<button data-c="${k}">${esc(COURSES[k].short)}</button>`).join('');
  $('#courses').querySelectorAll('button').forEach(b=>b.onclick=()=>{setCourse(b.dataset.c);S.tab='practise';render()});
 }
-function nav(){$('#nav').innerHTML=[['practise','Practise'],['progress','My progress']].map(t=>`<button data-t="${t[0]}" class="${S.tab===t[0]?'on':''}">${t[1]}</button>`).join('');
+function nav(){$('#nav').innerHTML=[['practise','Practise'],['mark','Mark an answer'],['progress','My progress']].map(t=>`<button data-t="${t[0]}" class="${S.tab===t[0]?'on':''}">${t[1]}</button>`).join('');
  $('#nav').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.tab=b.dataset.t;S.cur=null;render()})}
 const rec=(q,f,v)=>{const o=ST[CKEY][q.id]=ST[CKEY][q.id]||{};if(o[f]===undefined||v>o[f])o[f]=v;persist()};
 const best=q=>(ST[CKEY]||{})[q.id]||{};
 const tagOf=q=>/^Original/.test(q.src)?'<span class="tag own">Original question</span>':'<span class="tag sqa">SQA past paper</span>';
-function render(){nav();if(S.tab==='progress')return progress();S.cur?question():home();window.scrollTo(0,0)}
+function render(){nav();if(S.tab==='progress')return progress();if(S.tab==='mark')return MKO.show({C,key:CKEY,OQ,OPENX,LEVELS:OPEN_D,esc,shuffle,tagOf});S.cur?question():home();window.scrollTo(0,0)}
 function home(){
  if(!OQ.length){$('#app').innerHTML=`<div class="card"><h2>No open-ended questions for ${esc(C.short)} yet</h2><p class="mute">Choose National 5 or Advanced Higher. Open-ended questions can be added to this course in <code>src/data_*.js</code>.</p></div>`;return}
  $('#app').innerHTML=`<div class="card"><h2>How it works</h2>
@@ -131,6 +132,7 @@ function progress(){
 }
 courseBar();
 setCourse((new URLSearchParams(location.search).get('course'))||(function(){try{return localStorage.getItem('explainTrainer.course')}catch(e){return null}})()||'n5');
+{const t=new URLSearchParams(location.search).get('tab');if(t==='mark')S.tab='mark'}
 render();
 </script>
 </body>

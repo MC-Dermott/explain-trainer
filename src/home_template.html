@@ -25,8 +25,9 @@ a.tile .mk{display:inline-block;font-size:.75rem;font-weight:700;border-radius:9
 <div class="card"><b>Which should I use?</b>
 <ul class="pr"><li><b>Explain questions</b> have a clear set of marking points (1 mark per point). Start here.</li>
 <li><b>Open-ended questions</b> are the 3-mark “comment” or “explain in detail” questions marked on how well you link ideas, with no list of points.</li>
+<li>Both trainers have a <b>Mark an answer</b> tab: be the examiner and decide what a pupil’s answer is worth, which is the best way to see what a mark needs.</li>
 <li><b>Key principle flashcards</b> help you learn the ideas and key terms that both types of answer are built from.</li>
-<li><b>Mark the answer</b> lets you be the examiner, which is the best way to see what a mark is worth.</li></ul></div>
+</ul></div>
 </main>
 <footer>Questions labelled “SQA past paper” are real SQA questions; “Original question” ones were written for this trainer in the same style.</footer>
 <script>
@@ -34,9 +35,8 @@ const COURSES=/*__COURSES__*/;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const TILES=[
- ['explain.html','✍️','Explain questions','Explain and justify questions, with marking points to tick off as you go.','Explain Question Trainer'],
- ['openended.html','💬','Open-ended questions','3-mark “comment” questions: plan your ideas, write your answer, then judge it against sample answers worth 3, 2 and 1 marks.','Open-ended Question Trainer'],
- ['markit.html','🧑‍🏫','Mark the answer','Be the examiner: decide which marks a pupil’s answer has earned, then see how your marking compares.','Mark the Answer'],
+ ['explain.html','✍️','Explain questions','Explain and justify questions, with marking points to tick off as you go. Includes a Mark an answer tab where you act as the examiner.','Explain Question Trainer'],
+ ['openended.html','💬','Open-ended questions','3-mark “comment” questions: plan your ideas, write your answer, then judge it against sample answers worth 3, 2 and 1 marks. Includes a Mark an answer tab where you decide the mark.','Open-ended Question Trainer'],
  ['flashcards.html','🗂️','Key principle flashcards','Flip through the key ideas, definitions and situations that answers are built from, and match them up.','Flashcards and matching']
 ];
 let CK;

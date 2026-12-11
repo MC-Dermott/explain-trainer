@@ -66,6 +66,10 @@ ul.pr{margin:6px 0;padding-left:20px}ul.pr li{margin:6px 0}
 .pill.done{background:var(--okbg);color:var(--ok)}
 details{margin:8px 0}summary{cursor:pointer;font-weight:600}
 .unit{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:18px 0 6px}
+.seg{display:block;padding:5px 8px;margin:4px 0;border-radius:6px;border-left:5px solid transparent}
+.seg.good{background:#e7f6ec;border-color:#1b7f4b}.seg.bad{background:#fdeaea;border-color:#b3261e}
+.mkrow{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border:1px solid var(--line);border-radius:8px;margin:5px 0;background:#fff}
+.mkrow.ok{border-color:#1b7f4b;background:#f1fbf5}.mkrow.no{border-color:#b3261e;background:#fff4f4}
 footer{text-align:center;color:var(--mute);font-size:.82rem;padding:20px}
 
 .hl{background:#fff8d6}
@@ -88,7 +92,7 @@ a.lnk{color:#cfe0ff}
 <script>
 /* Save / move progress: export the browser's saved progress to a file, import it on another device. Shared by both pages. */
 const PIO={
- keys:['higherExplainTrainer.v1','explainTrainer.flash.v1','explainTrainer.flash.limit','explainTrainer.open.v1','explainTrainer.mark.v1','explainTrainer.course'],
+ keys:['higherExplainTrainer.v1','explainTrainer.flash.v1','explainTrainer.flash.limit','explainTrainer.open.v1','explainTrainer.mark.v1','explainTrainer.markopen.v1','explainTrainer.course'],
  html(){return '<div class="card"><h2>Save or move my progress</h2><p class="mute">Your progress is stored only in this browser on this device. Download a file to back it up, or to carry it to another device or browser, then load it there. It covers both the Explain Question Trainer and the flashcards, for every course. Loading a file replaces the progress already saved on that device.</p><div class="row"><button class="btn" id="pioExp">Download my progress</button><label class="btn ghost" style="cursor:pointer">Load a progress file<input type="file" id="pioImp" accept=".json,application/json" hidden></label></div><div id="pioMsg" class="mute" style="margin-top:8px"></div></div>'},
  say(t,bad){const m=document.getElementById('pioMsg');if(m){m.textContent=t;m.style.color=bad?'#b3261e':'#1b7f4b'}},
  wire(){
@@ -1813,7 +1817,7 @@ function setCourse(k){
  ST[k]=ST[k]||{};F=ST[k];F.cards=F.cards||{};F.conf=F.conf||{};F.top=F.top||{};F.hyper=F.hyper||[];
  try{localStorage.setItem('explainTrainer.course',k)}catch(e){}
  $('#h1').textContent='Key Principle Flashcards — '+C.short;
- $('#sub').innerHTML=esc(C.name)+' · '+TC.length+' topic cards, '+CL.length+' principle cards, '+DEF.length+' definition cards, '+QS.length+' situations · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/index.html?course='+k+'">⌂ All trainers</a> · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/explain.html?course='+k+'">Explain Question Trainer →</a> · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/openended.html?course='+k+'">Open-ended trainer →</a> · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/markit.html?course='+k+'">Mark the answer →</a>';
+ $('#sub').innerHTML=esc(C.name)+' · '+TC.length+' topic cards, '+CL.length+' principle cards, '+DEF.length+' definition cards, '+QS.length+' situations · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/index.html?course='+k+'">⌂ All trainers</a> · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/explain.html?course='+k+'">Explain Question Trainer →</a> · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/openended.html?course='+k+'">Open-ended trainer →</a>';
  document.title=C.name+' – Key Principle Flashcards';
  document.querySelectorAll('#courses button').forEach(b=>b.classList.toggle('on',b.dataset.c===k));
  S.topics=null;S.round=null;
