@@ -29,3 +29,11 @@ const PIO={
   };
  }
 };
+
+/* The same menu on every trainer page: shows where you are and keeps the chosen course. */
+function setMenu(page,k){
+ const base='https://mc-dermott.github.io/explain-trainer/';
+ const el=document.getElementById('menu');if(!el)return;
+ el.innerHTML=[['index','⌂ Home'],['explain','Explain questions'],['openended','Open-ended'],['flashcards','Flashcards']]
+  .map(p=>'<a href="'+base+p[0]+'.html?course='+k+'"'+(p[0]===page?' class="on" aria-current="page"':'')+'>'+p[1]+'</a>').join('');
+}

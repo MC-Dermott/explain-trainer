@@ -19,7 +19,7 @@ a.lnk{color:#cfe0ff}
 </style>
 </head>
 <body>
-<header><h1 id="h1">Key Principle Flashcards</h1><p id="sub"></p><div id="courses"></div></header>
+<header><nav class="menu" id="menu" aria-label="Trainers"></nav><h1 id="h1">Key Principle Flashcards</h1><p id="sub"></p><div id="courses"></div></header>
 <nav id="nav"></nav>
 <main id="app"></main>
 <footer>Cards are built from the same key principles, definitions and SQA marking points as the Explain Question Trainer. Your progress is saved in this browser only.</footer>
@@ -71,7 +71,7 @@ function setCourse(k){
  ST[k]=ST[k]||{};F=ST[k];F.cards=F.cards||{};F.conf=F.conf||{};F.top=F.top||{};F.hyper=F.hyper||[];
  try{localStorage.setItem('explainTrainer.course',k)}catch(e){}
  $('#h1').textContent='Key Principle Flashcards — '+C.short;
- $('#sub').innerHTML=esc(C.name)+' · '+CL.length+' principle cards, '+DEF.length+' definition cards, '+QS.length+' situations · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/index.html?course='+k+'">⌂ All trainers</a> · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/explain.html?course='+k+'">Explain Question Trainer →</a> · <a class="lnk" href="https://mc-dermott.github.io/explain-trainer/openended.html?course='+k+'">Open-ended trainer →</a>';
+ $('#sub').innerHTML=esc(C.name)+' · '+CL.length+' principle cards, '+DEF.length+' definition cards, '+QS.length+' situations';setMenu('flashcards',k);
  document.title=C.name+' – Key Principle Flashcards';
  document.querySelectorAll('#courses button').forEach(b=>b.classList.toggle('on',b.dataset.c===k));
  S.topics=null;S.round=null;
