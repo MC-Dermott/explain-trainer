@@ -35,7 +35,7 @@ n5:{
  w1:'No particles are mentioned, so this does not use the kinetic model as the question asks.'},
 68:{d:['Sound travels faster than light, so it gets round the corner first.','Light is absorbed by the wall but sound is not.'],
  l2:'Sound waves diffract round the corner because they have a long wavelength. Light has a shorter wavelength so it does not diffract as much and travels in straight lines.',
- w2:'Does not compare the wavelengths with the size of the doorway, which is what decides how much diffraction there is.',
+ w2:'Does not compare the wavelengths with the size of the doorway, which is what determines how much diffraction there is.',
  l1:'Sound can go round corners but light can only go in straight lines.',
  w1:'Describes what happens but never uses diffraction or wavelength to explain it.'},
 69:{d:['Alpha is used because it is the most penetrating, so it passes through the smoke.','Gamma and beta would make the smoke radioactive.'],

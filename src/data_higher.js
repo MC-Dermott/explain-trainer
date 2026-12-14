@@ -48,7 +48,7 @@ topics:[
  'At the central maximum the path difference is zero for every wavelength, so all colours interfere constructively.',
  'A larger angle has a smaller percentage uncertainty, so measurements are more precise.']},
 {k:'for',u:'Our Dynamic Universe (Part 1)',n:'Forces and Newton’s Laws',pr:[
- 'Newton’s second law: F = ma — the unbalanced (resultant) force decides the acceleration.',
+ 'Newton’s second law: F = ma — the unbalanced (resultant) force determines the acceleration.',
  'Newton’s first law: if the forces are balanced the velocity is constant.',
  'Frictional and drag forces increase as speed increases.',
  'Work done equals energy transferred; potential energy is converted to kinetic energy (E_p = mgh, E_k = ½mv²).']},

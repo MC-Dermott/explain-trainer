@@ -6,7 +6,7 @@
 COURSES.n5={name:'National 5 Physics',short:'National 5',idp:'n_',
 topics:[
 {k:'d1',u:'Dynamics',n:'Forces and Newton’s Laws',pr:[
- 'Newton’s second law: the unbalanced (resultant) force decides the acceleration, F = ma. A bigger unbalanced force gives a bigger acceleration and a bigger mass gives a smaller one.',
+ 'Newton’s second law: the unbalanced (resultant) force determines the acceleration, F = ma. A bigger unbalanced force gives a bigger acceleration and a bigger mass gives a smaller one.',
  'Newton’s first law: if the forces on an object are balanced it stays at rest or moves at a constant velocity. An unbalanced force is needed to change its speed or direction.',
  'Newton’s third law: if A exerts a force on B, then B exerts an equal and opposite force on A. The two forces act on different objects.',
  'Friction and air resistance oppose motion and increase with speed. When they equal the driving force (or weight) the forces are balanced and the speed stops changing (terminal velocity).']},
